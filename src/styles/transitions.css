@@ -1,0 +1,233 @@
+/* ------------------------------------------------------------------ */
+/* View transitions                                                    */
+/*                                                                     */
+/* Two deliberately asymmetric transitions:                             */
+/*                                                                     */
+/*   professional -> retro   kernel panic. The stable page tears itself */
+/*                           apart and the retro system comes up in its */
+/*                           place. Aggressive, because it is a break-in.*/
+/*                                                                     */
+/*   retro -> professional   system recovery. No glitch — glitching INTO */
+/*                           the stable view would contradict what that  */
+/*                           view represents. Cut to black, boot logs,   */
+/*                           clean snap back.                            */
+/*                                                                     */
+/* Reduced motion collapses both to a plain cut plus a short fade; see    */
+/* the media query at the bottom.                                        */
+/* ------------------------------------------------------------------ */
+
+/* --- Kernel panic -------------------------------------------------- */
+/* Applied to the professional root. `text-shadow` is inherited, so one
+   declaration here gives every piece of text on the page chromatic
+   aberration without touching a single component. */
+.view-panicking {
+  animation: panic-shake 220ms steps(2, jump-none) infinite;
+  will-change: transform, filter;
+}
+
+@keyframes panic-shake {
+  0% {
+    transform: translate(0, 0);
+    text-shadow: none;
+  }
+  20% {
+    transform: translate(-3px, 1px);
+    text-shadow:
+      -3px 0 rgb(255 0 64 / 0.75),
+      3px 0 rgb(0 238 252 / 0.75);
+  }
+  40% {
+    transform: translate(2px, -2px) skewX(0.6deg);
+    text-shadow:
+      2px 0 rgb(255 0 64 / 0.8),
+      -4px 0 rgb(0 238 252 / 0.8);
+  }
+  60% {
+    transform: translate(-2px, 2px);
+    filter: brightness(1.35) contrast(1.2);
+    text-shadow:
+      -5px 0 rgb(255 0 64 / 0.9),
+      5px 0 rgb(0 238 252 / 0.9);
+  }
+  80% {
+    transform: translate(4px, 0) skewX(-0.8deg);
+    text-shadow:
+      4px 0 rgb(255 0 64 / 0.7),
+      -2px 0 rgb(0 238 252 / 0.7);
+  }
+  100% {
+    transform: translate(0, -1px);
+    text-shadow:
+      -2px 0 rgb(255 0 64 / 0.6),
+      2px 0 rgb(0 238 252 / 0.6);
+  }
+}
+
+/* Horizontal tear bands. `backdrop-filter` on a band inverts whatever is
+   underneath it, which reads as a slice of the page displaced out of
+   alignment — and costs nothing per band, unlike cloning the DOM. */
+.view-tears {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-curtain);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* `invert(1)` alone turns a near-black page into near-white, which reads as
+   flat blocks rather than displaced signal — so the inversion is pulled back
+   down in brightness and pushed round the hue wheel into the retro palette's
+   magenta/cyan territory. The band now looks like a slice of the page that
+   has lost sync, which is the point. */
+.view-tear {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  backdrop-filter: invert(1) hue-rotate(150deg) brightness(0.55) saturate(1.8);
+  -webkit-backdrop-filter: invert(1) hue-rotate(150deg) brightness(0.55) saturate(1.8);
+  animation: tear-slide 300ms steps(3, jump-none) infinite;
+}
+
+/* Thin, unevenly spaced bands: a regular pitch reads as a design element
+   rather than a fault. */
+.view-tear:nth-child(1) {
+  top: 17%;
+  height: 2.5%;
+  animation-duration: 260ms;
+}
+
+.view-tear:nth-child(2) {
+  top: 41%;
+  height: 4%;
+  animation-duration: 340ms;
+  animation-delay: -120ms;
+}
+
+.view-tear:nth-child(3) {
+  top: 56%;
+  height: 1.8%;
+  animation-duration: 200ms;
+  animation-delay: -60ms;
+}
+
+.view-tear:nth-child(4) {
+  top: 73%;
+  height: 3.2%;
+  animation-duration: 420ms;
+  animation-delay: -200ms;
+}
+
+@keyframes tear-slide {
+  0% {
+    transform: translateX(0);
+    opacity: 0.85;
+  }
+  33% {
+    transform: translateX(-6%);
+    opacity: 0.45;
+  }
+  66% {
+    transform: translateX(5%);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(-2%);
+    opacity: 0.6;
+  }
+}
+
+/* --- Curtain ------------------------------------------------------- */
+/* The hard cut, and the backdrop the boot log types onto. */
+.view-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-curtain);
+  background: #000;
+  overflow: hidden;
+}
+
+/* One frame of white before the black, like a CRT dumping its charge. */
+.view-curtain--flash {
+  animation: curtain-flash 140ms steps(2, jump-none) 1;
+}
+
+@keyframes curtain-flash {
+  0% {
+    background: #e8f7ff;
+  }
+  40% {
+    background: #000;
+  }
+  100% {
+    background: #000;
+  }
+}
+
+/* --- Boot log ------------------------------------------------------ */
+.boot-log {
+  position: absolute;
+  inset: 0;
+  padding: 2rem 1.5rem;
+  overflow: hidden;
+  font-family: var(--term-font);
+  font-size: var(--term-text-sm);
+  line-height: 1.55;
+  color: var(--term-text);
+}
+
+.boot-log-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.boot-log-ok {
+  color: var(--term-text-accent);
+}
+
+.boot-log-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1em;
+  background: var(--term-text-accent);
+  vertical-align: text-bottom;
+}
+
+/* --- Arrival ------------------------------------------------------- */
+/* The professional view coming back: a plain fade, deliberately calm. */
+.view-restoring {
+  animation: view-fade-in 320ms ease-out 1;
+}
+
+@keyframes view-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* --- Reduced motion ------------------------------------------------ */
+/* No shake, no tearing, no flash — but the curtain and boot log stay, so
+   the transition still reads as an event rather than an instant swap. */
+@media (prefers-reduced-motion: reduce) {
+  .view-panicking {
+    animation: none;
+  }
+
+  .view-tears {
+    display: none;
+  }
+
+  .view-curtain--flash {
+    animation: none;
+  }
+
+  .view-tear {
+    animation: none;
+  }
+
+  .view-restoring {
+    animation-duration: 1ms;
+  }
+}

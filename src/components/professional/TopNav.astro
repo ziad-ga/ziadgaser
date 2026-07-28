@@ -1,0 +1,102 @@
+---
+import type { SiteContent } from '../../lib/view';
+import Icon from '../Icon.astro';
+
+interface Props {
+  site: SiteContent['site'];
+}
+
+const { site } = Astro.props;
+---
+
+<header
+  class="border-outline-variant bg-background/90 sticky top-0 z-50 w-full border-b backdrop-blur-md"
+>
+  <div
+    class="max-w-shell px-margin-mobile md:px-margin-desktop mx-auto flex w-full items-center justify-between py-4 md:py-8"
+  >
+    <a href="#top" class="font-display text-headline-md text-on-surface font-bold tracking-tight">
+      {site.wordmark}
+    </a>
+
+    <nav class="hidden gap-8 md:flex" aria-label="Sections">
+      {
+        site.nav.map((item) => (
+          <a
+            href={item.href}
+            class="text-on-surface-variant hover:text-accent font-mono text-label-caps border-b-2 border-transparent pb-1 uppercase transition-colors duration-300"
+          >
+            {item.label.professional}
+          </a>
+        ))
+      }
+    </nav>
+
+    <a
+      href="#contact"
+      class="bg-action text-on-action neon-glow font-mono text-label-caps rounded-md hidden items-center justify-center px-6 py-2 uppercase transition-shadow duration-300 md:inline-flex"
+    >
+      {site.cta.professional}
+    </a>
+
+    <!--
+      Mobile disclosure. A <details> rather than a scripted toggle so the
+      menu works before (and without) any JS — this view ships none of its
+      own. The summary is the hamburger; the panel drops below the header.
+    -->
+    <details class="group/menu md:hidden" data-mobile-menu>
+      <summary
+        class="text-on-surface focus-visible:outline-accent flex size-9 cursor-pointer list-none items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden"
+        aria-label="Toggle navigation"
+      >
+        <Icon name="menu" class="size-6 group-open/menu:hidden" />
+        <Icon name="chevron-left" class="hidden size-6 rotate-90 group-open/menu:block" />
+      </summary>
+
+      <!-- Opaque, not `glass-panel`: a dropdown sitting over page content
+           has to be readable, and 70%-alpha glass let the hero bleed
+           through the links. -->
+      <nav
+        class="bg-surface-container-low border-outline-variant px-margin-mobile absolute inset-x-0 top-full flex flex-col gap-1 border-b py-4 shadow-lg"
+        aria-label="Sections"
+      >
+        {
+          site.nav.map((item) => (
+            <a
+              href={item.href}
+              class="text-on-surface-variant hover:text-accent interactive-row font-mono text-label-caps rounded-md px-2 py-3 uppercase"
+            >
+              {item.label.professional}
+            </a>
+          ))
+        }
+        <a
+          href="#contact"
+          class="bg-action text-on-action font-mono text-label-caps rounded-md mt-2 px-4 py-3 text-center uppercase"
+        >
+          {site.cta.professional}
+        </a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  // Enhancement only — the <details> already opens and closes on its own.
+  // This just closes it after a jump, so the panel isn't left covering the
+  // section the visitor asked for, and on Escape.
+  document.querySelectorAll<HTMLDetailsElement>('[data-mobile-menu]').forEach((menu) => {
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        menu.open = false;
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+  });
+</script>

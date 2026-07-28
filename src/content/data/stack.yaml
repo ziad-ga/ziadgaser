@@ -1,0 +1,48 @@
+# Placeholder data — replace the items with the real stack.
+- id: frontend
+  order: 1
+  tone: primary
+  label:
+    professional: Frontend & Mobile
+    retro: FRONTEND_MOBILE
+  items:
+    - React
+    - Next.js
+    - NuxtJS
+    - Flutter
+    - TypeScript
+    - Tailwind CSS
+
+- id: backend
+  order: 2
+  tone: primary
+  label:
+    professional: Backend & APIs
+    retro: BACKEND_APIS
+  items:
+    - NestJS
+    - Prisma ORM
+    - GraphQL
+    - PostgreSQL
+
+- id: infrastructure
+  order: 3
+  tone: secondary
+  label:
+    professional: Infrastructure & DevOps
+    retro: INFRA_DEVOPS
+  items:
+    - Docker
+    - Nginx
+    - AWS
+    - Kubernetes
+    - CI/CD Pipelines
+
+- id: specialized
+  order: 4
+  tone: tertiary
+  label:
+    professional: Specialized Libraries
+    retro: SPECIALIZED
+  items:
+    - Three.js

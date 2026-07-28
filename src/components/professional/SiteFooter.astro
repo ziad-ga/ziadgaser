@@ -1,0 +1,55 @@
+---
+import type { SectionData, SiteContent } from '../../lib/view';
+
+interface Props {
+  footer: SiteContent['site']['footer'];
+  section: SectionData;
+}
+
+const { footer, section } = Astro.props;
+---
+
+<footer
+  class="border-outline-variant bg-background z-40 mt-32 w-full border-t"
+  data-ngx-section={section.id}
+  data-ngx-label={section.heading.professional}
+>
+  <div
+    class="max-w-shell px-margin-mobile md:px-margin-desktop mx-auto flex w-full flex-col items-center justify-between gap-6 py-12 md:flex-row"
+  >
+    <p class="text-outline font-mono text-label-caps flex items-center gap-1">
+      {footer.copyright.professional}
+      <!--
+        The hidden terminal's only visible affordance. It reads as the
+        caret of the copyright line, so it costs the design nothing, but
+        it is a real button — ngxos's kernel picks it up by delegation on
+        [data-ngx-command="terminal"], the same path as Ctrl+`.
+      -->
+      <button
+        type="button"
+        data-ngx-command="terminal"
+        class="text-accent cursor-blink focus-visible:outline-accent -my-1 inline-block cursor-pointer px-1 py-1 align-middle focus-visible:outline-2 focus-visible:outline-offset-2"
+        aria-label="Open terminal"
+      >
+        _
+      </button>
+    </p>
+
+    <nav aria-label="Meta">
+      <ul class="flex flex-wrap justify-center gap-6">
+        {
+          footer.links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="text-on-surface-variant hover:text-accent font-mono text-label-caps transition-colors"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</footer>

@@ -1,0 +1,27 @@
+---
+import { ICON_VIEWBOX, icons, type IconName } from '../lib/icons';
+
+interface Props {
+  name: IconName;
+  class?: string;
+  /** Set when the icon carries meaning on its own (a bare icon link). */
+  label?: string;
+}
+
+const { name, class: className, label } = Astro.props;
+const body = icons[name];
+
+if (!body) {
+  throw new Error(`Unknown icon '${name}' — add it to src/lib/icons.ts`);
+}
+---
+
+<svg
+  viewBox={ICON_VIEWBOX}
+  class={className}
+  role={label ? 'img' : 'presentation'}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+  set:html={body}
+/>

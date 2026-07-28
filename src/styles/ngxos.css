@@ -1,0 +1,57 @@
+/* ------------------------------------------------------------------ */
+/* Terminal chrome tokens                                              */
+/*                                                                     */
+/* The ported terminal components read ~30 custom properties that came  */
+/* from nourgaser2.0's `tokens.css` / `themes.css`. Rather than drag     */
+/* both of those files in, the names it actually uses are declared here */
+/* and mapped onto this site's palette.                                 */
+/*                                                                     */
+/* The terminal keeps ONE look in both views, and it is the retro one:   */
+/* it is the hidden system leaking through the professional page, so it  */
+/* should not politely match whatever it is sitting on top of. That also */
+/* means these values are fixed rather than scoped per `data-view`.      */
+/* ------------------------------------------------------------------ */
+:root {
+  --term-bg: #0c0c1f;
+  --term-bg-header: #1a1a2e;
+  --term-bg-button: #28283d;
+  --term-border: #434933;
+  --term-text: #e2e0fc;
+  --term-text-accent: #b8f600;
+  --term-text-dim: #8d9479;
+  --term-text-error: #ffb4ab;
+  --term-shadow: 0 18px 50px rgb(0 0 0 / 0.55);
+
+  --term-font: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --term-text-xs: 11px;
+  --term-text-sm: 13px;
+  --term-leading: 1.5;
+
+  --term-space-1: 4px;
+  --term-space-2: 8px;
+  --term-space-3: 12px;
+  --term-space-4: 16px;
+
+  --term-radius-sm: 4px;
+  --term-radius-md: 8px;
+
+  --term-width: 658px;
+  --term-height: 459px;
+  --term-header-height: 44px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Section focus ring (j/k navigation)                                 */
+/*                                                                     */
+/* `scroll-margin-top` matters as much as the outline: both views have  */
+/* a sticky header, so a section scrolled to `block: start` would       */
+/* otherwise sit underneath it.                                        */
+/* ------------------------------------------------------------------ */
+[data-ngx-section] {
+  scroll-margin-top: 6rem;
+}
+
+[data-ngx-focused] {
+  outline: 1px dashed var(--term-text-accent);
+  outline-offset: 8px;
+}

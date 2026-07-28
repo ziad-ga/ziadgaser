@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProfessionalView from '../components/professional/ProfessionalView.astro';
+import NgxosRoot from '../components/ngxos/NgxosRoot.svelte';
+import ViewController from '../components/ViewController.svelte';
+import { loadContent } from '../lib/content';
+
+const content = await loadContent();
+---
+
+<BaseLayout
+  title={`${content.site.wordmark} — ${content.site.tagline}`}
+  description={content.site.hero.body}
+>
+  <ProfessionalView content={content} />
+
+  <!--
+    Two small `client:load` islands. NgxosRoot has to be listening for the
+    ignition keybind from first paint; ViewController has to be listening for
+    the transition event the terminal emits. Both lazy-import the heavy part
+    (the terminal window, the retro view) only when it is actually needed, so
+    the professional page stays a static document in practice.
+  -->
+  <NgxosRoot client:load />
+  <ViewController client:load />
+</BaseLayout>

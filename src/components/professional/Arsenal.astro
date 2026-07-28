@@ -1,0 +1,45 @@
+---
+import type { SectionData, StackGroup } from '../../lib/view';
+import SectionHeader from './SectionHeader.astro';
+
+interface Props {
+  section: SectionData;
+  stack: StackGroup[];
+}
+
+const { section, stack } = Astro.props;
+---
+
+<section
+  class="border-hairline border-b py-24"
+  id={section.id}
+  data-ngx-section={section.id}
+  data-ngx-label={section.heading.professional}
+>
+  <SectionHeader section={section} />
+
+  <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+    {
+      /* Bullets stay a single accent across all groups here — unlike the
+         retro view, which colour-codes each group. Uniform reads as one
+         inventory rather than four unrelated lists. */
+      stack.map((group) => (
+        <div class="glass-panel rounded-xl p-6">
+          <h3
+            class="text-accent border-hairline font-mono text-label-caps mb-4 border-b pb-2 uppercase"
+          >
+            {group.label.professional}
+          </h3>
+          <ul class="text-on-surface-variant font-mono text-code-sm space-y-3">
+            {group.items.map((item) => (
+              <li class="interactive-row rounded-md flex items-center gap-2 p-1">
+                <span class="bg-primary size-1.5 shrink-0 rounded-full" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>

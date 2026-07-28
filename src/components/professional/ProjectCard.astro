@@ -1,0 +1,102 @@
+---
+import type { ProjectData } from '../../lib/view';
+import Icon from '../Icon.astro';
+import { toneClasses } from './tone';
+
+interface Props {
+  project: ProjectData;
+}
+
+const { project } = Astro.props;
+const tone = toneClasses[project.tone];
+---
+
+<article class="glass-panel rounded-xl group flex h-full flex-col overflow-hidden">
+  {
+    project.cover && (
+      <div class="border-outline-variant/30 relative h-64 w-full overflow-hidden border-b">
+        <img
+          src={project.cover.src}
+          width={project.cover.width}
+          height={project.cover.height}
+          alt={project.cover.alt}
+          loading="lazy"
+          decoding="async"
+          class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
+        <p
+          class="bg-background/80 border-outline-variant font-mono text-label-xs absolute top-4 right-4 flex items-center gap-2 rounded-md border px-2 py-1 backdrop-blur-sm"
+        >
+          <span class:list={['size-1.5 rounded-full', tone.fill]} aria-hidden="true" />
+          <span class={tone.text}>{project.status}</span>
+        </p>
+      </div>
+    )
+  }
+
+  {
+    project.gallery.length > 0 && (
+      <div class="border-outline-variant/30 bg-surface-container-lowest/50 border-b px-6 py-4">
+        <h4 class="text-outline font-mono text-label-xs mb-2 uppercase">Media Gallery</h4>
+        <ul class="grid grid-cols-3 gap-2">
+          {project.gallery.map((frame) => (
+            <li class="border-outline-variant/30 aspect-video overflow-hidden rounded-md border">
+              <img
+                src={frame.src}
+                width={frame.width}
+                height={frame.height}
+                alt={frame.alt}
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover opacity-80 transition-opacity hover:opacity-100"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
+  <div class="flex grow flex-col p-6">
+    <h3
+      class:list={[
+        'font-display text-headline-sm text-on-surface mb-2 transition-colors',
+        tone.hoverText,
+      ]}
+    >
+      {project.title}
+    </h3>
+
+    <dl class="mb-6 grow space-y-4">
+      <div>
+        <dt class="text-outline font-mono text-label-xs mb-1 uppercase">Problem</dt>
+        <dd class="text-on-surface-variant font-body text-body-sm">{project.problem}</dd>
+      </div>
+      <div>
+        <dt class="text-outline font-mono text-label-xs mb-1 uppercase">Architecture</dt>
+        <dd class="text-on-surface-variant font-body text-body-sm">{project.architecture}</dd>
+      </div>
+    </dl>
+
+    <div class="mt-auto">
+      <ul class="mb-6 flex flex-wrap gap-2">
+        {
+          project.stack.map((item) => (
+            <li
+              class="border-outline-variant text-on-surface-variant font-mono rounded-md border px-2 py-1 text-[11px]"
+            >
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+      <a
+        href={project.link.href}
+        class="text-accent hover:text-accent-strong font-mono text-label-caps inline-flex items-center gap-2 transition-colors"
+      >
+        <span>{project.link.label.professional}</span>
+        <Icon name="arrow-outward" class="size-4" />
+      </a>
+    </div>
+  </div>
+</article>

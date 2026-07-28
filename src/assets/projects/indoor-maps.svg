@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Isometric wireframe floorplan">
+  <defs>
+    <linearGradient id="m-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12131b"/>
+      <stop offset="1" stop-color="#05060a"/>
+    </linearGradient>
+    <pattern id="m-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0v32" fill="none" stroke="#5f6f8f" stroke-opacity=".18" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="640" height="400" fill="url(#m-sky)"/>
+  <rect width="640" height="400" fill="url(#m-grid)"/>
+
+  <!-- Isometric floor plates, stacked to read as a multi-storey extrusion -->
+  <g fill="none" stroke="#9fd4ff" stroke-width="1.25" stroke-opacity=".55">
+    <path d="M320 322 132 236l188-86 188 86z"/>
+    <path d="M320 268 132 182l188-86 188 86z" stroke-opacity=".4"/>
+    <path d="M320 214 132 128l188-86 188 86z" stroke-opacity=".26"/>
+  </g>
+
+  <!-- Vertical structure -->
+  <g stroke="#9fd4ff" stroke-opacity=".3" stroke-width="1">
+    <path d="M132 236V128M508 236V128M320 322V214"/>
+  </g>
+
+  <!-- Highlighted room mesh on the ground plate -->
+  <g fill="#4da3ff" fill-opacity=".14" stroke="#7dc4ff" stroke-opacity=".7" stroke-width="1.25">
+    <path d="M320 296l-96-44 72-33 96 44z"/>
+    <path d="M400 259l60-27 48 22-60 27z" fill-opacity=".24"/>
+  </g>
+
+  <!-- Raycast marker -->
+  <g stroke="#00eefc" stroke-width="1.25">
+    <path d="M296 219v40" stroke-opacity=".65" stroke-dasharray="4 5"/>
+    <circle cx="296" cy="259" r="4" fill="#00eefc" stroke="none"/>
+    <circle cx="296" cy="259" r="10" fill="none" stroke-opacity=".35"/>
+  </g>
+
+  <!-- Corner ticks -->
+  <g stroke="#5f6f8f" stroke-opacity=".5" stroke-width="1.5" fill="none">
+    <path d="M20 20h26M20 20v26M620 380h-26M620 380v-26"/>
+  </g>
+</svg>

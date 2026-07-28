@@ -1,0 +1,18 @@
+---
+// Numbered section header: monospace index, heading, then a hairline rule
+// filling the remaining width. Shared by every section so the "blueprint"
+// rhythm is defined once.
+import type { SectionData } from '../../lib/view';
+
+interface Props {
+  section: SectionData;
+}
+
+const { section } = Astro.props;
+---
+
+<div class="mb-12 flex items-center gap-4">
+  <span class="font-mono text-code-sm text-outline-variant">{section.index}</span>
+  <h2 class="font-display text-headline-md text-on-surface">{section.heading.professional}</h2>
+  <div class="bg-hairline h-px grow" aria-hidden="true"></div>
+</div>

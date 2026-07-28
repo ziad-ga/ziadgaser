@@ -1,0 +1,154 @@
+---
+import type { ProjectData, SectionData } from '../../lib/view';
+import Icon from '../Icon.astro';
+import SectionHeader from './SectionHeader.astro';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  section: SectionData;
+  projects: ProjectData[];
+}
+
+const { section, projects } = Astro.props;
+---
+
+<section
+  class="border-hairline border-b py-24"
+  id={section.id}
+  data-ngx-section={section.id}
+  data-ngx-label={section.heading.professional}
+>
+  <SectionHeader section={section} />
+
+  <!-- Scroll-snap rail. The reference shipped decorative arrows and dots
+       that did nothing; here they drive the rail and hide themselves when
+       every card already fits on screen. -->
+  <div class="relative" data-carousel>
+    <ul
+      class="scrollbar-hidden flex snap-x snap-mandatory gap-8 overflow-x-auto pb-8"
+      data-carousel-rail
+    >
+      {
+        projects.map((project) => (
+          <li
+            class="w-full shrink-0 snap-center md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.333rem)]"
+            data-carousel-item
+          >
+            <ProjectCard project={project} />
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="mt-8 flex justify-center gap-4" data-carousel-controls hidden>
+      <button
+        type="button"
+        class="border-accent/30 text-accent hover:bg-accent/10 flex size-10 items-center justify-center rounded-full border transition-colors disabled:opacity-30"
+        data-carousel-prev
+        aria-label="Previous project"
+      >
+        <Icon name="chevron-left" class="size-6" />
+      </button>
+
+      <div class="flex items-center gap-2" role="tablist" aria-label="Project">
+        {
+          projects.map((project, index) => (
+            <button
+              type="button"
+              class="bg-outline-variant/30 aria-selected:bg-accent aria-selected:indicator-glow size-2 rounded-full transition-colors"
+              data-carousel-dot
+              role="tab"
+              aria-selected={index === 0}
+              aria-label={project.title}
+            />
+          ))
+        }
+      </div>
+
+      <button
+        type="button"
+        class="border-accent/30 text-accent hover:bg-accent/10 flex size-10 items-center justify-center rounded-full border transition-colors disabled:opacity-30"
+        data-carousel-next
+        aria-label="Next project"
+      >
+        <Icon name="chevron-right" class="size-6" />
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Progressive enhancement: the rail is a plain scroll container that works
+  // without this, so failures degrade to "no arrows", never "no content".
+  const smoothOrInstant = (): ScrollBehavior =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const rail = root.querySelector<HTMLElement>('[data-carousel-rail]');
+    const controls = root.querySelector<HTMLElement>('[data-carousel-controls]');
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-carousel-item]'));
+    const dots = Array.from(root.querySelectorAll<HTMLElement>('[data-carousel-dot]'));
+    const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
+
+    if (!rail || !controls || items.length === 0) {
+      return;
+    }
+
+    // Hidden rather than disabled when nothing overflows: controls for a
+    // rail that cannot scroll are noise, not a disabled affordance.
+    const syncControlVisibility = () => {
+      controls.hidden = rail.scrollWidth - rail.clientWidth <= 1;
+    };
+
+    const syncActive = () => {
+      const railStart = rail.getBoundingClientRect().left;
+      let closest = 0;
+      let smallest = Infinity;
+
+      items.forEach((item, index) => {
+        const distance = Math.abs(item.getBoundingClientRect().left - railStart);
+
+        if (distance < smallest) {
+          smallest = distance;
+          closest = index;
+        }
+      });
+
+      dots.forEach((dot, index) => dot.setAttribute('aria-selected', String(index === closest)));
+
+      if (prev) prev.disabled = rail.scrollLeft <= 1;
+      if (next) next.disabled = rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1;
+    };
+
+    const scrollByCard = (direction: 1 | -1) => {
+      const gap = Number.parseFloat(getComputedStyle(rail).columnGap) || 0;
+      rail.scrollBy({
+        left: (items[0].getBoundingClientRect().width + gap) * direction,
+        behavior: smoothOrInstant(),
+      });
+    };
+
+    prev?.addEventListener('click', () => scrollByCard(-1));
+    next?.addEventListener('click', () => scrollByCard(1));
+
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => {
+        items[index].scrollIntoView({
+          behavior: smoothOrInstant(),
+          block: 'nearest',
+          inline: 'start',
+        });
+      });
+    });
+
+    rail.addEventListener('scroll', syncActive, { passive: true });
+    window.addEventListener('resize', () => {
+      syncControlVisibility();
+      syncActive();
+    });
+
+    syncControlVisibility();
+    syncActive();
+  });
+</script>

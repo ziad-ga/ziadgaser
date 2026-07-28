@@ -1,0 +1,95 @@
+# Placeholder copy carried over from the reference designs — replace with
+# the real thing. Nothing here is referenced by name in a component other
+# than through this schema, so rewording is safe.
+main:
+  wordmark: ZIADGASER.SH
+  tagline: Technical Leadership & Architecture
+
+  nav:
+    - href: '#portfolio'
+      label:
+        professional: Chronicles
+        retro: QUEST_LOG
+    - href: '#arsenal'
+      label:
+        professional: Arsenal
+        retro: TECH_TREE
+    - href: '#services'
+      label:
+        professional: Services
+        retro: BUFFS
+    - href: '#about'
+      label:
+        professional: Narrative
+        retro: HISTORY
+
+  cta:
+    professional: Consultation
+    retro: CO-OP
+
+  hero:
+    availability: Available for Technical Leadership
+    headlineLead: Senior Software Engineering
+    headlineAccent: Leadership & Architecture.
+    body: >-
+      Engineering scalable backends, complex 3D interactive experiences, and
+      robust web applications for high-growth startups requiring decisive
+      technical leadership.
+    primaryAction:
+      professional: Explore Projects
+      retro: START MISSION
+    secondaryAction:
+      professional: Technical Arsenal
+      retro: VIEW TECH TREE
+
+  narrative:
+    retroPath: 'C:\ZIADGASER\LOGS\HISTORY.TXT'
+    paragraphs:
+      - >-
+        My professional trajectory has been defined by a transition from a
+        dedicated individual contributor crafting complex features to
+        engineering leadership. I've focused on guiding teams, making
+        high-stakes architectural decisions, and ensuring the scalable
+        delivery of software products.
+      - >-
+        Driven by a commitment to long-term technical mastery, my future
+        ambitions include pursuing a Computer Science Master's degree to
+        deepen my theoretical foundations and apply advanced concepts to
+        practical engineering challenges.
+    aside: >-
+      Outside of the digital void, you can find me exploring the physical
+      world through outdoor photography or immersed in the complex rhythms
+      of metal music.
+
+  contact:
+    headline: Ready to Architect the Future?
+    availability: Currently accepting new leadership roles for Q4.
+    action:
+      professional: Establish Connection
+      retro: PING_ARCHITECT
+    socials:
+      - label: GitHub
+        href: 'https://github.com/'
+        icon: code
+        tone: primary
+      - label: LinkedIn
+        href: 'https://linkedin.com/'
+        icon: work
+        tone: secondary
+
+  footer:
+    copyright:
+      professional: © MMXXIV ZIADGASER.SH — Hand-coded in the void.
+      retro: '© MMXXIV ZIADGASER.SH // HAND-CODED IN THE VOID'
+    links:
+      - label: RSS_FEED
+        href: '/rss.xml'
+      - label: PGP_KEY
+        href: '#'
+      - label: SOURCE
+        href: '#'
+      - label: COLOPHON
+        href: '#'
+    readouts:
+      - SYSTEM.READY
+      - 'LATENCY: 14MS'

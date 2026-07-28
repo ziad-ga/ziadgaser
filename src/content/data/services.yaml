@@ -1,0 +1,28 @@
+# Placeholder data — replace with the real offering.
+- id: architecture
+  order: 1
+  tone: secondary
+  icon: architecture
+  title: Architectural Consulting
+  body: >-
+    Expert guidance on system design, technology selection, and scalable
+    infrastructure to build robust foundations.
+
+- id: lead-developer
+  order: 2
+  tone: primary
+  icon: groups
+  title: Lead Developer
+  body: >-
+    Part-time or project-based technical leadership steering development
+    teams towards successful delivery.
+
+- id: strategy
+  order: 3
+  tone: secondary
+  retroTone: tertiary
+  icon: account-tree
+  title: Technical Strategy & Execution
+  body: >-
+    Aligning business goals with technical realities to formulate and
+    execute effective engineering strategies.

@@ -1,0 +1,43 @@
+---
+import type { SectionData, ServiceData } from '../../lib/view';
+import Icon from '../Icon.astro';
+import SectionHeader from './SectionHeader.astro';
+import { toneClasses } from './tone';
+
+interface Props {
+  section: SectionData;
+  services: ServiceData[];
+}
+
+const { section, services } = Astro.props;
+---
+
+<section
+  class="border-hairline border-b py-24"
+  id={section.id}
+  data-ngx-section={section.id}
+  data-ngx-label={section.heading.professional}
+>
+  <SectionHeader section={section} />
+
+  <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
+    {
+      services.map((service) => {
+        const tone = toneClasses[service.tone];
+
+        return (
+          <article
+            class:list={[
+              'glass-panel-elevated rounded-xl border-l-2 p-8',
+              tone.leftBorder,
+            ]}
+          >
+            <Icon name={service.icon} class:list={['mb-4 size-9', tone.text]} />
+            <h3 class="font-display text-headline-sm text-on-surface mb-3">{service.title}</h3>
+            <p class="text-on-surface-variant font-body text-body-md">{service.body}</p>
+          </article>
+        );
+      })
+    }
+  </div>
+</section>

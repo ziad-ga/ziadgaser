@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Split-screen grid battlefield">
+  <defs>
+    <linearGradient id="s-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#170d1a"/>
+      <stop offset="1" stop-color="#07050c"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="400" fill="url(#s-bg)"/>
+
+  <!-- Two viewports -->
+  <g fill="none" stroke="#ff5fe0" stroke-opacity=".45" stroke-width="1.5">
+    <rect x="24" y="24" width="288" height="352"/>
+    <rect x="328" y="24" width="288" height="352"/>
+  </g>
+  <path d="M320 24v352" stroke="#ff5fe0" stroke-opacity=".7" stroke-width="2"/>
+
+  <!-- Left board -->
+  <g stroke="#ff8fea" stroke-opacity=".18" stroke-width="1">
+    <path d="M56 72h224M56 112h224M56 152h224M56 192h224M56 232h224M56 272h224M56 312h224"/>
+    <path d="M88 56v272M120 56v272M152 56v272M184 56v272M216 56v272M248 56v272"/>
+  </g>
+  <g fill="#ff24e4" fill-opacity=".85">
+    <rect x="122" y="114" width="12" height="12"/>
+    <rect x="186" y="194" width="12" height="12"/>
+    <rect x="90" y="274" width="12" height="12"/>
+  </g>
+  <g fill="#7df4ff" fill-opacity=".8">
+    <rect x="250" y="154" width="12" height="12"/>
+    <rect x="154" y="74" width="12" height="12"/>
+  </g>
+
+  <!-- Right board, offset state to imply desync/lockstep -->
+  <g stroke="#ff8fea" stroke-opacity=".18" stroke-width="1">
+    <path d="M360 72h224M360 112h224M360 152h224M360 192h224M360 232h224M360 272h224M360 312h224"/>
+    <path d="M392 56v272M424 56v272M456 56v272M488 56v272M520 56v272M552 56v272"/>
+  </g>
+  <g fill="#ff24e4" fill-opacity=".85">
+    <rect x="458" y="114" width="12" height="12"/>
+    <rect x="490" y="194" width="12" height="12"/>
+    <rect x="426" y="274" width="12" height="12"/>
+  </g>
+  <g fill="#7df4ff" fill-opacity=".8">
+    <rect x="554" y="154" width="12" height="12"/>
+    <rect x="490" y="74" width="12" height="12"/>
+  </g>
+
+  <!-- Sync trace between viewports -->
+  <path d="M134 120h96l24-80" fill="none" stroke="#7df4ff" stroke-opacity=".5" stroke-width="1.25" stroke-dasharray="5 6"/>
+  <path d="M470 120h96" fill="none" stroke="#7df4ff" stroke-opacity=".5" stroke-width="1.25" stroke-dasharray="5 6"/>
+</svg>

@@ -1,0 +1,375 @@
+/* ------------------------------------------------------------------ */
+/* Design tokens — one Tailwind theme, two palettes                    */
+/*                                                                     */
+/* The two views share every token NAME and differ only in VALUES, so   */
+/* the same utility classes render either identity. Tailwind v4 emits    */
+/* utilities as `var(--token)` references, so overriding the variables   */
+/* in a scoped block re-skins everything underneath it at runtime — no   */
+/* duplicate config, no class swapping.                                  */
+/*                                                                      */
+/*   [data-view="professional"]  on <html>          (the default)        */
+/*   [data-view="retro"]         on the retro overlay wrapper           */
+/*                                                                      */
+/* Both resolve correctly while stacked during a view transition.        */
+/*                                                                      */
+/* The reference designs declared two separate `tailwind.config` blocks   */
+/* with partly different role names for the same job (professional's      */
+/* `display-lg` vs retro's `headline-lg`; a `font-<role>` family for      */
+/* every single size). Those are unified here onto one set of role        */
+/* names and three semantic families — this is the "make it consistent"  */
+/* cleanup, done once at the token layer instead of per component.        */
+/* ------------------------------------------------------------------ */
+/* This file is the SINGLE Tailwind entry point — `@utility` and `@theme`
+   are only processed inside the root that imports `tailwindcss`, so the
+   per-view layer files are pulled in here rather than imported separately
+   from a component (where Tailwind would silently drop them).
+   Retro's own fonts load with the lazy retro chunk, not from here. */
+@import 'tailwindcss';
+
+/* Professional-view fonts. */
+@import '@fontsource-variable/sora';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Per-view surface treatments and effects. */
+@import './professional.css';
+@import './retro.css';
+@import './ngxos.css';
+@import './transitions.css';
+
+@theme {
+  /* --- Typography families (semantic, 3 roles) --------------------- */
+  --font-display: 'Sora Variable', 'Sora', sans-serif;
+  --font-body: 'Inter Variable', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+
+  /* --- Type scale --------------------------------------------------- */
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 1.1;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-md: 32px;
+  --text-display-md--line-height: 1.2;
+  --text-display-md--letter-spacing: -0.01em;
+  --text-display-md--font-weight: 700;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 1.3;
+  --text-headline-md--font-weight: 600;
+
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 1.3;
+  --text-headline-sm--font-weight: 600;
+
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 1.6;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 16px;
+  --text-body-md--line-height: 1.5;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 1.55;
+  --text-body-sm--font-weight: 400;
+
+  --text-code-sm: 14px;
+  --text-code-sm--line-height: 1.4;
+  --text-code-sm--font-weight: 500;
+
+  --text-label-caps: 12px;
+  --text-label-caps--line-height: 1;
+  --text-label-caps--letter-spacing: 0.1em;
+  --text-label-caps--font-weight: 700;
+
+  --text-label-xs: 10px;
+  --text-label-xs--line-height: 1;
+  --text-label-xs--letter-spacing: 0.1em;
+  --text-label-xs--font-weight: 700;
+
+  /* --- Palette: "Obsidian Kinetic" (professional) ------------------- */
+  --color-background: #131314;
+  --color-on-background: #e5e2e3;
+
+  --color-surface: #131314;
+  --color-surface-dim: #131314;
+  --color-surface-bright: #3a393a;
+  --color-surface-container-lowest: #0e0e0f;
+  --color-surface-container-low: #1c1b1c;
+  --color-surface-container: #201f20;
+  --color-surface-container-high: #2a2a2b;
+  --color-surface-container-highest: #353436;
+  --color-surface-variant: #353436;
+  --color-on-surface: #e5e2e3;
+  --color-on-surface-variant: #c2c6d8;
+  --color-inverse-surface: #e5e2e3;
+  --color-inverse-on-surface: #313031;
+  --color-surface-tint: #b3c5ff;
+
+  --color-outline: #8c90a1;
+  --color-outline-variant: #424656;
+  /* The reference hardcoded #1C1C1E as a literal in ~8 places for
+     section rules; it is a token here. */
+  --color-hairline: #1c1c1e;
+
+  --color-primary: #b3c5ff;
+  --color-on-primary: #002b75;
+  --color-primary-container: #0066ff;
+  --color-on-primary-container: #f8f7ff;
+  --color-inverse-primary: #0054d6;
+  --color-primary-fixed: #dae1ff;
+  --color-primary-fixed-dim: #b3c5ff;
+  --color-on-primary-fixed: #001849;
+  --color-on-primary-fixed-variant: #003fa4;
+
+  --color-secondary: #d3fbff;
+  --color-on-secondary: #00363a;
+  --color-secondary-container: #00eefc;
+  --color-on-secondary-container: #00686f;
+  --color-secondary-fixed: #7df4ff;
+  --color-secondary-fixed-dim: #00dbe9;
+  --color-on-secondary-fixed: #002022;
+  --color-on-secondary-fixed-variant: #004f54;
+
+  --color-tertiary: #c4c6cc;
+  --color-on-tertiary: #2d3135;
+  --color-tertiary-container: #6f7277;
+  --color-on-tertiary-container: #f6f8fe;
+  --color-tertiary-fixed: #e0e2e8;
+  --color-tertiary-fixed-dim: #c4c6cc;
+  --color-on-tertiary-fixed: #181c20;
+  --color-on-tertiary-fixed-variant: #44474b;
+
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
+
+  /* --- Semantic roles ------------------------------------------------ */
+  /* The palettes above disagree about which named colour plays the
+     "accent" or "call to action" part — professional highlights in cyan
+     and fills CTAs in electric blue, retro does both in lime. These four
+     roles let shared chrome (section headers, CTAs, the terminal) stay
+     view-agnostic instead of every component carrying a per-view map. */
+  --color-accent: #d3fbff;
+  --color-accent-strong: #00eefc;
+  --color-action: #0066ff;
+  --color-on-action: #ffffff;
+
+  /* Raw channels for the glow/blend effects that need rgb() with alpha. */
+  --glow-primary-rgb: 0 102 255;
+  --glow-secondary-rgb: 0 238 252;
+
+  /* --- Radius ------------------------------------------------------- */
+  --radius: 0.125rem;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.5rem;
+
+  /* --- Spacing / layout --------------------------------------------- */
+  /* `--container-*` (not `--spacing-*`) is the namespace `max-w-*` reads,
+     so the page shell is `max-w-shell`. */
+  --container-shell: 1280px;
+  --spacing-unit: 8px;
+  --spacing-gutter: 24px;
+  --spacing-margin-mobile: 16px;
+  --spacing-margin-desktop: 48px;
+
+  /* --- Motion ------------------------------------------------------- */
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
+
+  /* --- Stacking ------------------------------------------------------ */
+  /* Named so the CRT overlay, the retro view layer, the terminal and the
+     transition curtain can never be reasoned about in isolation. The CRT
+     effect sits ABOVE page content (the reference had it behind, which is
+     the scanline bug) but BELOW the terminal. */
+  --z-nav: 50;
+  --z-crt: 60;
+  --z-view: 100;
+  --z-terminal: 200;
+  --z-curtain: 300;
+}
+
+/* ------------------------------------------------------------------ */
+/* Retro palette — same names, 16-bit CRT values                        */
+/* ------------------------------------------------------------------ */
+[data-view='retro'] {
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', sans-serif;
+  --font-body: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+
+  /* Retro runs denser and all-caps: the body scale drops a step and the
+     display sizes lose the tight tracking that suits Sora but not a
+     pixel-flavoured grotesk. */
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-md--letter-spacing: normal;
+  --text-headline-md--line-height: 1.2;
+  --text-body-md: 14px;
+  --text-body-lg: 18px;
+
+  --color-background: #111125;
+  --color-on-background: #e2e0fc;
+
+  --color-surface: #111125;
+  --color-surface-dim: #111125;
+  --color-surface-bright: #37374d;
+  --color-surface-container-lowest: #0c0c1f;
+  --color-surface-container-low: #1a1a2e;
+  --color-surface-container: #1e1e32;
+  --color-surface-container-high: #28283d;
+  --color-surface-container-highest: #333348;
+  --color-surface-variant: #333348;
+  --color-on-surface: #e2e0fc;
+  --color-on-surface-variant: #c3caad;
+  --color-inverse-surface: #e2e0fc;
+  --color-inverse-on-surface: #2f2e43;
+  --color-surface-tint: #a1d800;
+
+  --color-outline: #8d9479;
+  --color-outline-variant: #434933;
+  --color-hairline: #434933;
+
+  --color-primary: #ffffff;
+  --color-on-primary: #253500;
+  --color-primary-container: #b8f600;
+  --color-on-primary-container: #506e00;
+  --color-inverse-primary: #4b6700;
+  --color-primary-fixed: #b8f600;
+  --color-primary-fixed-dim: #a1d800;
+  --color-on-primary-fixed: #141f00;
+  --color-on-primary-fixed-variant: #384e00;
+
+  --color-secondary: #fface8;
+  --color-on-secondary: #5e0053;
+  --color-secondary-container: #ff24e4;
+  --color-on-secondary-container: #520049;
+  --color-secondary-fixed: #ffd7f0;
+  --color-secondary-fixed-dim: #fface8;
+  --color-on-secondary-fixed: #3a0033;
+  --color-on-secondary-fixed-variant: #840076;
+
+  --color-tertiary: #ffffff;
+  --color-on-tertiary: #00363a;
+  --color-tertiary-container: #7df4ff;
+  --color-on-tertiary-container: #006f77;
+  --color-tertiary-fixed: #7df4ff;
+  --color-tertiary-fixed-dim: #00dbe9;
+  --color-on-tertiary-fixed: #002022;
+  --color-on-tertiary-fixed-variant: #004f54;
+
+  --color-accent: #b8f600;
+  --color-accent-strong: #a1d800;
+  --color-action: #b8f600;
+  --color-on-action: #253500;
+
+  --glow-primary-rgb: 184 246 0;
+  --glow-secondary-rgb: 255 36 228;
+
+  /* The retro identity is bevelled and sharp — nothing is rounded. */
+  --radius: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+
+  --spacing-gutter: 16px;
+  --spacing-margin-mobile: 16px;
+  --spacing-margin-desktop: 24px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared effects                                                      */
+/* ------------------------------------------------------------------ */
+
+/* Terminal caret blink. Shared because it marks the hidden-terminal
+   affordance in the professional footer as well as being a retro
+   signature. Holds steady under reduced-motion. */
+@utility cursor-blink {
+  animation: caret-blink 1.2s step-end infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-background);
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-size: var(--text-body-md);
+    line-height: var(--text-body-md--line-height);
+    background-color: var(--color-background);
+    color: var(--color-on-surface);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Both references shipped `<html class="dark">` with `darkMode: "class"`
+     and no light variants anywhere — the palettes are dark by
+     construction, so the class is dropped rather than carried as dead
+     configuration. */
+}
+
+/* Scrollbar — matches whichever view owns the scroll container. */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-background);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-surface-container-highest);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-outline-variant);
+  }
+
+  [data-view='retro'] ::-webkit-scrollbar {
+    width: 12px;
+  }
+
+  [data-view='retro'] ::-webkit-scrollbar-track {
+    background: var(--color-background);
+    border-left: 2px solid var(--color-outline-variant);
+  }
+
+  [data-view='retro'] ::-webkit-scrollbar-thumb {
+    background: var(--color-surface-tint);
+    border: 2px solid var(--color-background);
+    border-radius: 0;
+  }
+
+  [data-view='retro'] ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary-container);
+  }
+}

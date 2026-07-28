@@ -1,0 +1,47 @@
+---
+// The public-facing view. Rendered statically by Astro — no client JS beyond
+// the carousel's progressive-enhancement script — so this is what search
+// engines and first paint see.
+import type { SiteContent } from '../../lib/view';
+import { section } from '../../lib/view';
+
+import TopNav from './TopNav.astro';
+import Hero from './Hero.astro';
+import Projects from './Projects.astro';
+import Arsenal from './Arsenal.astro';
+import Services from './Services.astro';
+import Narrative from './Narrative.astro';
+import Contact from './Contact.astro';
+import SiteFooter from './SiteFooter.astro';
+
+interface Props {
+  content: SiteContent;
+}
+
+const { content } = Astro.props;
+const { site, sections, projects, stack, services } = content;
+---
+
+<!--
+  `data-professional-root` is the handle ViewController uses to hide/reveal
+  and glitch this subtree. It has to be an attribute rather than a component
+  reference because this tree is static HTML outside the Svelte island.
+-->
+<div
+  class="blueprint-bg flex min-h-screen flex-col"
+  data-ngx-route="/"
+  data-professional-root
+>
+  <TopNav site={site} />
+
+  <main class="max-w-shell px-margin-mobile md:px-margin-desktop mx-auto w-full grow">
+    <Hero site={site} section={section(sections, 'hero')} />
+    <Projects section={section(sections, 'portfolio')} projects={projects} />
+    <Arsenal section={section(sections, 'arsenal')} stack={stack} />
+    <Services section={section(sections, 'services')} services={services} />
+    <Narrative section={section(sections, 'about')} narrative={site.narrative} />
+    <Contact section={section(sections, 'contact')} contact={site.contact} />
+  </main>
+
+  <SiteFooter footer={site.footer} section={section(sections, 'footer')} />
+</div>

@@ -1,0 +1,66 @@
+---
+import type { SectionData, SiteContent } from '../../lib/view';
+import Icon from '../Icon.astro';
+import SectionHeader from './SectionHeader.astro';
+import { toneClasses } from './tone';
+
+interface Props {
+  section: SectionData;
+  contact: SiteContent['site']['contact'];
+}
+
+const { section, contact } = Astro.props;
+---
+
+<section
+  class="py-24"
+  id={section.id}
+  data-ngx-section={section.id}
+  data-ngx-label={section.heading.professional}
+>
+  <SectionHeader section={section} />
+
+  <div class="mx-auto max-w-2xl text-center">
+    <h3 class="font-display text-display-md text-on-surface mb-6">{contact.headline}</h3>
+
+    <p
+      class="border-accent/30 bg-accent/5 mb-10 inline-flex items-center gap-2 rounded-full border px-4 py-2"
+    >
+      <span class="bg-accent-strong indicator-glow size-2 rounded-full" aria-hidden="true"></span>
+      <span class="text-accent font-mono text-label-caps uppercase">{contact.availability}</span>
+    </p>
+
+    <div class="flex flex-col justify-center gap-6 sm:flex-row">
+      <a
+        href="#"
+        class="bg-action text-on-action neon-glow font-mono text-label-caps rounded-md flex items-center justify-center gap-2 px-8 py-4 uppercase transition-shadow duration-300"
+      >
+        <Icon name="mail" class="size-4" />
+        <span>{contact.action.professional}</span>
+      </a>
+    </div>
+
+    <ul class="mt-12 flex justify-center gap-8">
+      {
+        contact.socials.map((social) => (
+          <li>
+            <a
+              href={social.href}
+              rel="me noopener"
+              class:list={[
+                'text-on-surface-variant group flex flex-col items-center transition-colors',
+                toneClasses[social.tone].hoverText,
+              ]}
+            >
+              <Icon
+                name={social.icon}
+                class="mb-2 size-8 transition-transform group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+              />
+              <span class="font-mono text-label-xs uppercase">{social.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

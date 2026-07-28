@@ -1,0 +1,145 @@
+// Client-safe content shapes and view helpers.
+//
+// Deliberately separate from `content.ts`: that module imports
+// `astro:content`, which only exists at build time. The retro view is a
+// client-side Svelte island, so anything it imports must be free of that
+// dependency — hence the shared types and the `label`/`section` helpers live
+// here, and only pages import the loader.
+//
+// `content.ts` declares its loader output as `SiteContent`, so if these
+// interfaces and the collection schemas drift apart the build fails.
+import type { IconName } from './icons';
+
+export type View = 'professional' | 'retro';
+
+export type Tone = 'primary' | 'secondary' | 'tertiary' | 'error';
+
+/** A label with per-view wording. `retro` falls back to `professional`. */
+export interface DualLabel {
+  professional: string;
+  retro?: string;
+}
+
+/** Resolves a dual label for a view. */
+export function label(value: DualLabel, view: View): string {
+  return view === 'retro' ? (value.retro ?? value.professional) : value.professional;
+}
+
+/** Serializable subset of Astro's ImageMetadata — enough for an <img>. */
+export interface ImageRef {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+export interface ProjectData {
+  id: string;
+  title: string;
+  retroTitle: string;
+  retroSlug: string;
+  icon: IconName;
+  status: string;
+  tone: Tone;
+  retroTone: Tone;
+  problem: string;
+  architecture: string;
+  stack: string[];
+  cover?: ImageRef;
+  gallery: ImageRef[];
+  link: { href: string; label: DualLabel };
+}
+
+export interface SectionData {
+  id: string;
+  index: string;
+  heading: DualLabel;
+  retroAside?: string;
+}
+
+export interface StackGroup {
+  id: string;
+  label: DualLabel;
+  tone: Tone;
+  items: string[];
+}
+
+export interface ServiceData {
+  id: string;
+  title: string;
+  icon: IconName;
+  tone: Tone;
+  retroTone: Tone;
+  body: string;
+}
+
+export interface NavItem {
+  href: string;
+  label: DualLabel;
+}
+
+export interface HeroData {
+  availability: string;
+  headlineLead: string;
+  headlineAccent: string;
+  body: string;
+  primaryAction: DualLabel;
+  secondaryAction: DualLabel;
+}
+
+export interface NarrativeData {
+  paragraphs: string[];
+  aside: string;
+  retroPath: string;
+}
+
+export interface SocialLink {
+  label: string;
+  href: string;
+  icon: IconName;
+  tone: Tone;
+}
+
+export interface ContactData {
+  headline: string;
+  availability: string;
+  action: DualLabel;
+  socials: SocialLink[];
+}
+
+export interface FooterData {
+  copyright: DualLabel;
+  links: Array<{ label: string; href: string }>;
+  readouts: string[];
+}
+
+export interface SiteData {
+  wordmark: string;
+  tagline: string;
+  nav: NavItem[];
+  cta: DualLabel;
+  hero: HeroData;
+  narrative: NarrativeData;
+  contact: ContactData;
+  footer: FooterData;
+}
+
+export interface SiteContent {
+  site: SiteData;
+  sections: SectionData[];
+  projects: ProjectData[];
+  stack: StackGroup[];
+  services: ServiceData[];
+}
+
+/** Looks a section up by id, throwing rather than silently rendering an
+ *  empty header if `sections.yaml` and the components drift apart. */
+export function section(sections: SectionData[], id: string): SectionData {
+  const found = sections.find((entry) => entry.id === id);
+
+  if (!found) {
+    throw new Error(`No '${id}' entry in src/content/data/sections.yaml`);
+  }
+
+  return found;
+}

@@ -1,0 +1,153 @@
+/* ------------------------------------------------------------------ */
+/* Retro view — CRT phosphor and 16-bit bevel treatments                */
+/*                                                                     */
+/* The reference design expressed each of these inline, repeated per    */
+/* element, with a few drifting variants (two competing hover           */
+/* backgrounds on the nav links, hardcoded `text-shadow: 0 0 5px        */
+/* #7df4ff` where a glow class belonged). They are single utilities     */
+/* here so the language stays consistent across the whole view.         */
+/* ------------------------------------------------------------------ */
+
+/* --- Phosphor glow ------------------------------------------------- */
+/* Follows `currentColor`, so one utility covers the lime, magenta and
+   cyan variants the reference wrote out by hand three different ways. */
+@utility text-glow {
+  text-shadow:
+    0 0 5px currentColor,
+    0 0 10px currentColor;
+}
+
+@utility box-glow {
+  box-shadow: 0 0 8px 0 currentColor;
+}
+
+/* --- Bevels -------------------------------------------------------- */
+/* Light falls from the top-left, so a raised edge is light on top/left
+   and black on bottom/right. `bevel-pressed` is the same edge inverted
+   plus a 2px nudge, which is what makes a click feel mechanical. */
+@utility bevel-raised {
+  border-style: solid;
+  border-top-color: var(--color-outline);
+  border-left-color: var(--color-outline);
+  border-right-color: var(--color-surface-container-lowest);
+  border-bottom-color: var(--color-surface-container-lowest);
+}
+
+@utility bevel-pressed {
+  border-style: solid;
+  border-top-color: var(--color-surface-container-lowest);
+  border-left-color: var(--color-surface-container-lowest);
+  border-right-color: var(--color-outline);
+  border-bottom-color: var(--color-outline);
+  transform: translate(2px, 2px);
+}
+
+/* Sunken well for the card "monitor" screens. */
+@utility bevel-recessed {
+  border-style: solid;
+  border-top-color: var(--color-surface-container-highest);
+  border-left-color: var(--color-surface-container-highest);
+  border-right-color: var(--color-surface-bright);
+  border-bottom-color: var(--color-surface-bright);
+}
+
+/* --- Hard shadows -------------------------------------------------- */
+/* No blur: a solid offset block, the way a 16-bit UI fakes depth. */
+@utility hard-shadow {
+  box-shadow: 4px 4px 0 rgb(0 0 0 / 0.5);
+}
+
+@utility hard-shadow-lg {
+  box-shadow: 8px 8px 0 rgb(0 0 0 / 0.5);
+}
+
+@utility inner-shadow {
+  box-shadow: inset 0 0 40px rgb(0 0 0 / 0.8);
+}
+
+/* --- CRT overlay --------------------------------------------------- */
+/* The reference put the scanline canvas at `z-index: -1` behind every
+   element AND had the shader write an opaque alpha of 1.0 — so the
+   effect was invisible, and naively raising the z-index would have
+   blacked the page out. Here it sits above the content and composites
+   with `screen`, which drops the shader's near-black background to
+   nothing and leaves only the scanline and phosphor grid. It stays
+   below the terminal (--z-terminal) so the terminal remains legible. */
+@utility crt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-crt);
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.55;
+}
+
+/* Darkened corners, as if the glass were curved. Also above content. */
+@utility crt-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-crt);
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 45%, rgb(0 0 0 / 0.65) 100%);
+}
+
+/* --- Boot cascade -------------------------------------------------- */
+/* Sections arrive as if a CRT were drawing them: overbright and blurred,
+   snapping into place with a couple of frames of instability. Applied by
+   `bootCascade` (src/components/retro/bootCascade.ts) — a timed stagger
+   for what is on screen at boot, an IntersectionObserver for the rest.
+   The reference used fixed `animation-delay`s instead, which meant every
+   below-the-fold section had already finished animating before a visitor
+   could scroll to it. */
+@utility boot-pending {
+  opacity: 0;
+  transform: translateY(10px);
+  filter: brightness(2) blur(5px);
+}
+
+@utility boot-revealed {
+  animation: glitch-in 0.45s ease-out forwards;
+}
+
+@keyframes glitch-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: brightness(2) blur(5px);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-2px);
+    filter: brightness(1) blur(0);
+  }
+  40% {
+    opacity: 0.5;
+    transform: translateY(2px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: brightness(1) blur(0);
+  }
+}
+
+/* Reduced motion: content still needs to become visible, so the pending
+   state is dropped rather than the reveal being left half-applied. */
+@media (prefers-reduced-motion: reduce) {
+  .boot-pending {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .boot-revealed {
+    animation: none;
+  }
+}

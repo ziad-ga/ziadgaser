@@ -1,0 +1,59 @@
+# Section headings. `heading.professional` is the public wording;
+# `heading.retro` is the 16-bit-RPG rename of the same section.
+#
+# `hero` and `footer` render no visible header — they are here so the
+# terminal can name them in `ls` and reach them with `cd`, and so the
+# wording for that stays in content rather than hardcoded in a component.
+- id: hero
+  order: 0
+  index: '00'
+  heading:
+    professional: Overview
+    retro: BOOT
+
+- id: portfolio
+  order: 1
+  index: '01'
+  heading:
+    professional: Project Chronicles
+    retro: ACTIVE CAMPAIGNS
+  retroAside: '> CHOOSE_MISSION'
+
+- id: arsenal
+  order: 2
+  index: '02'
+  heading:
+    professional: Technical Arsenal
+    retro: TECH TREE
+  retroAside: '> EQUIPMENT'
+
+- id: services
+  order: 3
+  index: '03'
+  heading:
+    professional: Value Proposition
+    retro: PASSIVE ABILITIES
+  retroAside: '> STAT_SHEET'
+
+- id: about
+  order: 4
+  index: '04'
+  heading:
+    professional: The Narrative
+    retro: SYSTEM_LOGS
+  retroAside: '> KERNEL_DUMP'
+
+- id: contact
+  order: 5
+  index: '05'
+  heading:
+    professional: Initiate Protocol
+    retro: CONNECTION_ESTABLISHED
+  retroAside: '> UPLINK'
+
+- id: footer
+  order: 6
+  index: '06'
+  heading:
+    professional: Footer
+    retro: FOOTER
