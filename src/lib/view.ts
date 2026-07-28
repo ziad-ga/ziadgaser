@@ -116,7 +116,6 @@ export interface FooterData {
 
 export interface SiteData {
   wordmark: string;
-  tagline: string;
   nav: NavItem[];
   cta: DualLabel;
   hero: HeroData;

@@ -1,4 +1,4 @@
-# ziadgaser.sh
+# ziadgaser
 
 A personal site with two complete visual identities for the same content, and a
 hidden terminal that moves between them.
@@ -51,13 +51,13 @@ missing field fails the build rather than rendering blank.
 
 ### Copy that differs per view
 
-The two views rename the same things — "Chronicles" / "QUEST_LOG", "The
+The two views rename the same things — "Chronicles" / "ACTIVE_CAMPAIGNS", "The
 Narrative" / "SYSTEM_LOGS". Those fields take both:
 
 ```yaml
 label:
   professional: Chronicles
-  retro: QUEST_LOG # optional; falls back to the professional wording
+  retro: ACTIVE_CAMPAIGNS # optional; falls back to the professional wording
 ```
 
 `tone` works the same way: the palettes disagree about which accent suits which
@@ -156,9 +156,12 @@ resetting scroll to the top, behind the curtain so neither is visible.
 
 ### Two views share one document
 
-The professional tree is never unmounted — it is only `hidden` — so anything
-keyed on "the page" has to account for both views being present at once. Three
-places already do:
+The professional tree is never unmounted — it is only `hidden` — and the root
+element permanently carries `data-view="professional"` while the retro view is a
+`div` deep inside `body`. So anything keyed on "the page" has to account for both
+views being present, and anything owned by the *root* cannot be reached with a
+`[data-view="retro"] …` descendant selector at all. Four places already handle
+this:
 
 1. **Element ids** are parked to `data-parked-id` while a tree is hidden
    (`setTreeHidden` in `ViewController.svelte`). Without it, `#portfolio`
@@ -169,9 +172,20 @@ places already do:
    into an invisible tree.
 3. **The registry rescan** waits for Svelte's flush *and* a frame, because the
    outgoing view is still laid out until then.
+4. **The scrollbar** is keyed on `html:has([data-view='retro'])` in
+   `theme.css`, because the page's scrollbar belongs to the root and a
+   descendant selector never matches it.
 
 If you add anything else id-based — a `<label for>`, an `aria-controls`, a
-`:target` rule — it will need to survive the same condition.
+`:target` rule — it will need to survive the same condition. Same for anything
+root-owned: the scrollbar, `color-scheme`, `overscroll-behavior`, viewport
+`background-color`.
+
+Two further traps in that scrollbar block, both of which silently reverted it to
+the platform default: `::-webkit-scrollbar` rules do not resolve `var()`, and
+setting the standard `scrollbar-color` anywhere Chromium can see it makes
+Chromium ignore the `::-webkit-` pseudo-elements altogether — hence the literal
+colours and the `@supports not selector(::-webkit-scrollbar)` gate.
 
 ### Scroll behaviour
 

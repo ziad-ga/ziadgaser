@@ -335,41 +335,86 @@
      configuration. */
 }
 
-/* Scrollbar — matches whichever view owns the scroll container. */
+/* ------------------------------------------------------------------ */
+/* Scrollbar                                                           */
+/*                                                                     */
+/* The page's scrollbar belongs to the ROOT element, and the root always */
+/* carries data-view="professional" — the retro view is a <div> deep      */
+/* inside <body>. So `[data-view="retro"] ::-webkit-scrollbar` (a        */
+/* descendant selector) can never reach it, and the retro view scrolled  */
+/* with the professional bar. `:has()` matches the root whenever the      */
+/* retro tree is mounted, which needs no JS and cannot fall out of sync   */
+/* with the actual view.                                                 */
+/*                                                                      */
+/* The values below are literal rather than `var(--color-*)` references   */
+/* for the same reason: the root sits OUTSIDE the retro token scope, so   */
+/* a `var()` there would resolve against the professional palette. Keep   */
+/* them in step with the retro block above by hand.                      */
+/* ------------------------------------------------------------------ */
+/* Note the literal colours below. `::-webkit-scrollbar` rules do NOT resolve  */
+/* `var()` — Chromium falls back to the platform scrollbar the moment a width  */
+/* is unresolvable — so these cannot reference the palette tokens and have to  */
+/* be kept in step with the two blocks above by hand. `scrollbar-color` is a   */
+/* normal property on a real element, so it can use tokens.                    */
 @layer base {
+  /* For Firefox, which has no ::-webkit pseudo-elements.
+     Gated behind `@supports not selector(...)` deliberately: Chromium
+     understands BOTH this property and the pseudo-elements, and setting it
+     switches the element to the standard scrollbar path — which renders at the
+     platform width and ignores `::-webkit-scrollbar` entirely. Unscoped, this
+     silently reverted both views to a default 15px bar. */
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: var(--color-surface-container-highest) var(--color-background);
+    }
+
+    html:has([data-view='retro']) {
+      scrollbar-color: #a1d800 #111125;
+    }
+  }
+
   ::-webkit-scrollbar {
     width: 8px;
+    height: 8px;
   }
 
   ::-webkit-scrollbar-track {
-    background: var(--color-background);
+    background: #131314;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: var(--color-surface-container-highest);
+    background: #353436;
     border-radius: 4px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-outline-variant);
+    background: #424656;
   }
 
-  [data-view='retro'] ::-webkit-scrollbar {
+  /* Retro: chunky, square, lime, sitting in a ruled track.
+     Two selector forms — the bare pseudo-element for the root's own (document)
+     scrollbar, the descendant form for any nested scroll container. */
+  html:has([data-view='retro'])::-webkit-scrollbar,
+  html:has([data-view='retro']) ::-webkit-scrollbar {
     width: 12px;
+    height: 12px;
   }
 
-  [data-view='retro'] ::-webkit-scrollbar-track {
-    background: var(--color-background);
-    border-left: 2px solid var(--color-outline-variant);
+  html:has([data-view='retro'])::-webkit-scrollbar-track,
+  html:has([data-view='retro']) ::-webkit-scrollbar-track {
+    background: #111125;
+    border-left: 2px solid #434933;
   }
 
-  [data-view='retro'] ::-webkit-scrollbar-thumb {
-    background: var(--color-surface-tint);
-    border: 2px solid var(--color-background);
+  html:has([data-view='retro'])::-webkit-scrollbar-thumb,
+  html:has([data-view='retro']) ::-webkit-scrollbar-thumb {
+    background: #a1d800;
+    border: 2px solid #111125;
     border-radius: 0;
   }
 
-  [data-view='retro'] ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-primary-container);
+  html:has([data-view='retro'])::-webkit-scrollbar-thumb:hover,
+  html:has([data-view='retro']) ::-webkit-scrollbar-thumb:hover {
+    background: #b8f600;
   }
 }

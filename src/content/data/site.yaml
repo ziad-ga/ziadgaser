@@ -2,26 +2,25 @@
 # the real thing. Nothing here is referenced by name in a component other
 # than through this schema, so rewording is safe.
 main:
-  wordmark: ZIADGASER.SH
-  tagline: Technical Leadership & Architecture
+  wordmark: ziadgaser.sh
 
   nav:
     - href: '#portfolio'
       label:
         professional: Chronicles
-        retro: QUEST_LOG
+        retro: ACTIVE_CAMPAIGNS
     - href: '#arsenal'
       label:
         professional: Arsenal
         retro: TECH_TREE
     - href: '#services'
       label:
-        professional: Services
-        retro: BUFFS
+        professional: Proposition
+        retro: PASSIVE_ABILITIES
     - href: '#about'
       label:
         professional: Narrative
-        retro: HISTORY
+        retro: SYSTEM_LOGS
 
   cta:
     professional: Consultation
@@ -43,7 +42,7 @@ main:
       retro: VIEW TECH TREE
 
   narrative:
-    retroPath: 'C:\ZIADGASER\LOGS\HISTORY.TXT'
+    retroPath: 'C:\ZIADGASER\LOGS\SYSTEM_LOGS.TXT'
     paragraphs:
       - >-
         My professional trajectory has been defined by a transition from a
@@ -89,13 +88,9 @@ main:
       href: 'https://github.com/nourgaser/nourgaser2.0/tree/main/src/lib/ngxos'
     links:
       - label: RSS_FEED
-        href: '/rss.xml'
       - label: PGP_KEY
-        href: '#'
       - label: SOURCE
-        href: '#'
       - label: COLOPHON
-        href: '#'
     readouts:
       - SYSTEM.READY
       - 'LATENCY: 14MS'

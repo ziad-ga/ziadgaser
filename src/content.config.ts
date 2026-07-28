@@ -7,7 +7,7 @@ import { icons } from './lib/icons';
 
 // Every string a visitor reads lives in a collection, never in a component.
 // Both views render the same entries — where they need different wording
-// (the professional view's "Chronicles" vs retro's "QUEST_LOG") the entry
+// (the professional view's "Chronicles" vs retro's "ACTIVE_CAMPAIGNS") the entry
 // carries both, keyed by view, so neither view owns the copy.
 
 /** Which accent a card/row is tinted with. Both palettes define all four,
@@ -105,7 +105,6 @@ const site = defineCollection({
   // collections above, which carry their own `id` field.
   schema: z.object({
     wordmark: z.string(),
-    tagline: z.string(),
     nav: z.array(
       z.object({
         href: z.string(),
@@ -148,7 +147,7 @@ const site = defineCollection({
         label: dualLabel,
         href: z.string(),
       }),
-      links: z.array(z.object({ label: z.string(), href: z.string() })),
+      links: z.array(z.object({ label: z.string() })),
       readouts: z.array(z.string()),
     }),
   }),

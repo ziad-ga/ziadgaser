@@ -48,12 +48,11 @@
            block outright. -->
       {#each footer.links as link (link.label)}
         <li>
-          <a
-            href={link.href}
-            class="text-on-surface-variant hover:text-primary-fixed font-mono text-label-caps transition-colors"
+          <p
+            class="text-on-surface-variant hover:text-primary-fixed font-mono text-label-caps transition-colors cursor-pointer"
           >
             {link.label}
-          </a>
+          </p>
         </li>
       {/each}
     </ul>

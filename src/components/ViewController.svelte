@@ -123,6 +123,12 @@
 
     if (!reduced) {
       viewState.current = 'panicking';
+      // `view-restoring` and `view-panicking` both set `animation` on this same
+      // element, so they must never coexist — whichever rule sits later in
+      // transitions.css would win and shadow the other. Dropping the restore
+      // class here also covers a panic triggered mid-fade, which the
+      // animationend cleanup below cannot.
+      root?.classList.remove('view-restoring');
       root?.classList.add('view-panicking');
       await sleep(PANIC.glitchMs);
     }
@@ -182,6 +188,25 @@
       root.classList.remove('view-restoring');
       void root.offsetWidth;
       root.classList.add('view-restoring');
+
+      // Dropped as soon as it has played. A finished animation still occupies
+      // the `animation` property, so leaving this class on meant the next
+      // kernel panic had its shake shadowed by a spent fade — the glitch
+      // simply didn't happen on any transition after the first.
+      root.addEventListener(
+        'animationend',
+        function handleFadeEnd(event) {
+          // Guarded: `animationend` bubbles, and this tree has other animated
+          // descendants (the blinking terminal caret, for one).
+          if (event.target !== root || event.animationName !== 'view-fade-in') {
+            return;
+          }
+
+          root.classList.remove('view-restoring');
+          root.removeEventListener('animationend', handleFadeEnd);
+        },
+        false
+      );
     }
 
     curtain = false;

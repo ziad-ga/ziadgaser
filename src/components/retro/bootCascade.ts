@@ -7,8 +7,8 @@
 // visitor could reach it. Instead: whatever is on screen at boot gets a
 // timed stagger, and everything else waits for an IntersectionObserver.
 
-const STAGGER_MS = 220;
-const FIRST_DELAY_MS = 120;
+const STAGGER_MS = 400;
+const FIRST_DELAY_MS = 3500;
 
 /** Svelte action. Put `use:bootReveal={index}` on each section. */
 export function bootReveal(node: HTMLElement, index: number) {

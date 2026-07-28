@@ -193,8 +193,15 @@
 }
 
 /* --- Arrival ------------------------------------------------------- */
-/* The professional view coming back: a plain fade, deliberately calm. */
-.view-restoring {
+/* The professional view coming back: a plain fade, deliberately calm.
+ *
+ * `:not(.view-panicking)` states the precedence rather than leaving it to
+ * source order. Both classes set `animation` on the same element, and this
+ * rule sits later in the file — so while both were applied, a spent fade
+ * silently shadowed the panic shake and the glitch stopped happening after
+ * the first transition. The controller also keeps them from coexisting; this
+ * makes the panic win regardless. */
+.view-restoring:not(.view-panicking) {
   animation: view-fade-in 320ms ease-out 1;
 }
 

@@ -26,17 +26,17 @@ export const PANIC = {
   /** Chaos duration before the cut. Matches the terminal's panic output. */
   glitchMs: 1200,
   /** Black (with one frame of white) before retro mounts. */
-  cutMs: 140,
+  cutMs: 1500,
 } as const;
 
 /** retro -> professional. No glitch: cut to black, boot logs, clean snap. */
 export const RECOVERY = {
   /** Black before the first log line, so the cut registers. */
-  cutMs: 180,
+  cutMs: 800,
   /** Gap between boot log lines. */
-  linePeriodMs: 95,
+  linePeriodMs: 500,
   /** Beat on the last line before the professional view returns. */
-  settleMs: 320,
+  settleMs: 3200,
 } as const;
 
 /** Reduced motion keeps the shape of both transitions but drops the shake,
