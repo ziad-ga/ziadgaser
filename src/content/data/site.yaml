@@ -81,6 +81,12 @@ main:
     copyright:
       professional: © MMXXIV ZIADGASER.SH — Hand-coded in the void.
       retro: '© MMXXIV ZIADGASER.SH // HAND-CODED IN THE VOID'
+    # Attribution for the terminal, which is ported from nourgaser2.0.
+    poweredBy:
+      label:
+        professional: powered by ngxos
+        retro: POWERED_BY_NGXOS
+      href: 'https://github.com/nourgaser/nourgaser2.0/tree/main/src/lib/ngxos'
     links:
       - label: RSS_FEED
         href: '/rss.xml'

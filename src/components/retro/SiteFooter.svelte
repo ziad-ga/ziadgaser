@@ -14,19 +14,32 @@
   data-ngx-section={section.id}
   data-ngx-label={label(section.heading, 'retro')}
 >
-  <p class="text-surface-tint font-mono text-label-caps flex items-center gap-1">
-    {label(footer.copyright, 'retro')}
-    <!-- Same easter egg as the professional footer, so the way back out is
-         where the way in was. -->
-    <button
-      type="button"
-      data-ngx-command="terminal"
-      class="text-primary-fixed cursor-blink text-glow focus-visible:outline-primary-fixed -my-1 inline-block cursor-pointer px-1 py-1 align-middle focus-visible:outline-2 focus-visible:outline-offset-2"
-      aria-label="Open terminal"
-    >
-      _
-    </button>
-  </p>
+  <div class="flex flex-col items-center gap-1 text-center md:items-start md:text-left">
+    <p class="text-surface-tint font-mono text-label-caps flex items-center gap-1">
+      {label(footer.copyright, 'retro')}
+      <!-- Same easter egg as the professional footer, so the way back out is
+           where the way in was. -->
+      <button
+        type="button"
+        data-ngx-command="terminal"
+        class="text-primary-fixed cursor-blink text-glow focus-visible:outline-primary-fixed -my-1 inline-block cursor-pointer px-1 py-1 align-middle focus-visible:outline-2 focus-visible:outline-offset-2"
+        aria-label="Open terminal"
+      >
+        _
+      </button>
+    </p>
+
+    <p class="text-outline font-mono text-label-xs">
+      <a
+        href={footer.poweredBy.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-primary-fixed transition-colors"
+      >
+        {label(footer.poweredBy.label, 'retro')}
+      </a>
+    </p>
+  </div>
 
   <nav aria-label="Meta">
     <ul class="flex flex-wrap justify-center gap-6">

@@ -143,6 +143,11 @@ const site = defineCollection({
     }),
     footer: z.object({
       copyright: dualLabel,
+      /** Attribution for the terminal. Both views render it. */
+      poweredBy: z.object({
+        label: dualLabel,
+        href: z.string(),
+      }),
       links: z.array(z.object({ label: z.string(), href: z.string() })),
       readouts: z.array(z.string()),
     }),

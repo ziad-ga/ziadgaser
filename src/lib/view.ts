@@ -109,6 +109,7 @@ export interface ContactData {
 
 export interface FooterData {
   copyright: DualLabel;
+  poweredBy: { label: DualLabel; href: string };
   links: Array<{ label: string; href: string }>;
   readouts: string[];
 }

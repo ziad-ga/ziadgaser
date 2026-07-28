@@ -17,23 +17,43 @@ const { footer, section } = Astro.props;
   <div
     class="max-w-shell px-margin-mobile md:px-margin-desktop mx-auto flex w-full flex-col items-center justify-between gap-6 py-12 md:flex-row"
   >
-    <p class="text-outline font-mono text-label-caps flex items-center gap-1">
-      {footer.copyright.professional}
-      <!--
-        The hidden terminal's only visible affordance. It reads as the
-        caret of the copyright line, so it costs the design nothing, but
-        it is a real button — ngxos's kernel picks it up by delegation on
-        [data-ngx-command="terminal"], the same path as Ctrl+`.
-      -->
-      <button
-        type="button"
-        data-ngx-command="terminal"
-        class="text-accent cursor-blink focus-visible:outline-accent -my-1 inline-block cursor-pointer px-1 py-1 align-middle focus-visible:outline-2 focus-visible:outline-offset-2"
-        aria-label="Open terminal"
-      >
-        _
-      </button>
-    </p>
+    <!-- `text-center` on mobile so a wrapped copyright line and the
+         attribution under it share an axis; left-aligned once the footer goes
+         horizontal. -->
+    <div class="flex flex-col items-center gap-2 text-center md:items-start md:text-left">
+      <p class="text-outline font-mono text-label-caps flex items-center gap-1">
+        {footer.copyright.professional}
+        <!--
+          The hidden terminal's only visible affordance. It reads as the
+          caret of the copyright line, so it costs the design nothing, but
+          it is a real button — ngxos's kernel picks it up by delegation on
+          [data-ngx-command="terminal"], the same path as Ctrl+`.
+        -->
+        <button
+          type="button"
+          data-ngx-command="terminal"
+          class="text-accent cursor-blink focus-visible:outline-accent -my-1 inline-block cursor-pointer px-1 py-1 align-middle focus-visible:outline-2 focus-visible:outline-offset-2"
+          aria-label="Open terminal"
+        >
+          _
+        </button>
+      </p>
+
+      <!-- `text-outline`, not `text-outline-variant`: the latter is a border
+           colour and lands around 2:1 on this background, which is unreadable
+           for something that is both a credit and a link. The smaller size
+           carries the hierarchy instead. -->
+      <p class="text-outline font-mono text-label-xs">
+        <a
+          href={footer.poweredBy.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-accent transition-colors"
+        >
+          {footer.poweredBy.label.professional}
+        </a>
+      </p>
+    </div>
 
     <nav aria-label="Meta">
       <ul class="flex flex-wrap justify-center gap-6">
