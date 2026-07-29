@@ -55,20 +55,5 @@ const { footer, section } = Astro.props;
       </p>
     </div>
 
-    <nav aria-label="Meta">
-      <ul class="flex flex-wrap justify-center gap-6">
-        {
-          footer.links.map((link) => (
-            <li>
-              <p
-                class="text-on-surface-variant hover:text-accent font-mono text-label-caps transition-colors cursor-pointer"
-              >
-                {link.label}
-              </p>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
   </div>
 </footer>

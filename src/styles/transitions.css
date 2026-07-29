@@ -83,8 +83,10 @@
   position: absolute;
   left: -10%;
   width: 120%;
+  /* Unprefixed only — see the note in professional.css. A hand-written
+     `-webkit-backdrop-filter` after this line is what silently killed the
+     tearing in production builds. */
   backdrop-filter: invert(1) hue-rotate(150deg) brightness(0.55) saturate(1.8);
-  -webkit-backdrop-filter: invert(1) hue-rotate(150deg) brightness(0.55) saturate(1.8);
   animation: tear-slide 300ms steps(3, jump-none) infinite;
 }
 
