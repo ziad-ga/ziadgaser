@@ -159,14 +159,27 @@ The site is a container serving static files behind the host's existing
 [nourgaser2.0](https://github.com/nourgaser/nourgaser2.0), which shares that
 proxy convention.
 
+The server is **arm64**; GitHub's runners are amd64. The image is published as a
+multi-platform manifest (`linux/amd64,linux/arm64`) so the server finds an entry
+it can run — without it, `docker compose pull` fails with *"no matching manifest
+for linux/arm64/v8"*.
+
+Cross-building is cheap here because the Astro output is architecture-neutral.
+The Dockerfile pins the Bun/Astro stage with `FROM --platform=$BUILDPLATFORM`, so
+it runs **once, natively on amd64**, and only the small nginx runtime layers are
+built per platform — those just `COPY`, so they need no emulation. Building the
+whole thing under QEMU instead would turn a ~12s build into minutes, and Bun in
+particular is unreliable emulated.
+
 The **image is built on GitHub's runners and pulled by the server**, not built
 there:
 
 ```
 push to main
      │
-     ├─▶ build job (ubuntu-latest)
-     │      bun install → astro check → astro build → nginx image
+     ├─▶ build job (ubuntu-latest, amd64)
+     │      bun install → astro check → astro build      (native, once)
+     │      └─ nginx:alpine × {amd64, arm64}              (COPY only)
      │      push to ghcr.io/<owner>/ziadgaser:{latest,<sha>}
      │
      └─▶ deploy job (ubuntu-latest)
@@ -274,6 +287,25 @@ docker network create nginx-proxy      # if you don't already have it
 docker compose up -d --build           # `build` is why this works without GHCR
 docker run --rm --network nginx-proxy curlimages/curl -sI http://app/
 docker compose down
+```
+
+To reproduce what the arm64 server will actually run, build for its platform.
+Your default builder uses the `docker` driver, which can't do multi-platform —
+one target at a time works, and `--load` makes it runnable locally under
+emulation:
+
+```sh
+docker buildx build --platform linux/arm64 -t ziadgaser:arm64 --load .
+docker image inspect ziadgaser:arm64 --format '{{.Architecture}}'   # arm64
+```
+
+For the full multi-platform manifest, as CI produces it, you need a
+`docker-container` builder:
+
+```sh
+docker buildx create --name multi --driver docker-container --use
+docker buildx build --platform linux/amd64,linux/arm64 .
+docker buildx rm multi
 ```
 
 ### Why not GitHub Pages

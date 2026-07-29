@@ -27,6 +27,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # The server is arm64 and this runner is amd64. QEMU is registered as a
+      # safety net for the target-platform stage; the expensive stage does not
+      # need it, because the Dockerfile pins the builder to $BUILDPLATFORM.
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -44,6 +50,15 @@ jobs:
         with:
           context: .
           push: true
+          # arm64 is what the server actually pulls; amd64 is included so the
+          # published image can also be pulled and run on an x86 dev machine.
+          # Without an arm64 manifest the server's `docker compose pull` fails
+          # with "no matching manifest for linux/arm64/v8".
+          #
+          # This costs little: the Bun/Astro stage is pinned to $BUILDPLATFORM,
+          # so BuildKit builds it once, natively, and shares it between both
+          # target images. Only the small nginx runtime layers differ.
+          platforms: linux/amd64,linux/arm64
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}
