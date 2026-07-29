@@ -1,0 +1,45 @@
+---
+// Astro only emits `404.html` if this file exists; nginx's `error_page 404`
+// then serves it. Written in the professional view's language — the retro view
+// is a client-side island, so it cannot exist on a cold 404 load anyway.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { loadContent } from '../lib/content';
+
+const { site } = await loadContent();
+---
+
+<BaseLayout
+  title={`404 — ${site.wordmark}`}
+  description="That path does not resolve. Return to the homepage."
+>
+  <div class="blueprint-bg flex min-h-screen flex-col">
+    <main
+      class="max-w-shell px-margin-mobile md:px-margin-desktop mx-auto flex w-full grow flex-col justify-center py-24"
+    >
+      <p class="text-outline font-mono text-label-caps mb-6 uppercase">Error 404</p>
+
+      <h1 class="text-on-surface font-display text-display-md md:text-display-lg mb-6">
+        No such <span
+          class="from-primary to-secondary bg-gradient-to-r bg-clip-text text-transparent"
+          >file or directory</span
+        >.
+      </h1>
+
+      <p class="text-on-surface-variant font-body text-body-lg mb-10 max-w-2xl">
+        The path you asked for is not on this host. Nothing here is hidden behind a
+        URL — everything lives on the homepage.
+      </p>
+
+      <div>
+        <a
+          href="/"
+          class="bg-action text-on-action neon-glow font-mono text-label-caps rounded-md inline-flex items-center gap-2 px-8 py-3 uppercase transition-shadow duration-300"
+        >
+          <Icon name="chevron-left" class="size-4" />
+          <span>Back to {site.wordmark}</span>
+        </a>
+      </div>
+    </main>
+  </div>
+</BaseLayout>

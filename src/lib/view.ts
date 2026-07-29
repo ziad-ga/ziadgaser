@@ -110,7 +110,11 @@ export interface ContactData {
 export interface FooterData {
   copyright: DualLabel;
   poweredBy: { label: DualLabel; href: string };
-  links: Array<{ label: string; href: string }>;
+  /** `href` is optional: these are placeholders until they have real targets,
+   *  and both footers render a label without one as plain text rather than as
+   *  an anchor that goes nowhere. Adding an href turns it into a link with no
+   *  component change. */
+  links: Array<{ label: string; href?: string }>;
   readouts: string[];
 }
 

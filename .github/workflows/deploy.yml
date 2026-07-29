@@ -1,0 +1,148 @@
+name: Deploy
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+# The image is built on GitHub's runners and pulled by the server, rather than
+# built there. nourgaser2.0 uses a self-hosted runner and builds in place; this
+# repo deliberately doesn't:
+#
+#   - a self-hosted runner on a public repo lets a fork's pull request execute
+#     code on the server, which is not a trade worth making for a static site;
+#   - the server needs no toolchain, no source checkout and no build load — it
+#     pulls ~49MB and swaps the container.
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/ziadgaser
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The Dockerfile runs `astro check` before building, so a type error
+      # fails here and never reaches the registry, let alone the server.
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+          # Keeps `bun install` and the Astro build warm between runs.
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          # Pinned host key rather than StrictHostKeyChecking=no, so a swapped
+          # host key fails the deploy instead of silently trusting it.
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Ship the compose file
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+            'mkdir -p ~/apps/ziadgaser'
+          scp -i ~/.ssh/id_deploy -P "$SSH_PORT" compose.yml \
+            "$SSH_USER@$SSH_HOST:~/apps/ziadgaser/compose.yml"
+
+      - name: Pull and restart
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+          VIRTUAL_HOST: ${{ vars.VIRTUAL_HOST }}
+          LETSENCRYPT_HOST: ${{ vars.LETSENCRYPT_HOST }}
+          LETSENCRYPT_EMAIL: ${{ vars.LETSENCRYPT_EMAIL }}
+        run: |
+          # The registry login uses this run's GITHUB_TOKEN, so the server
+          # never stores a long-lived credential and the GHCR package can stay
+          # private. The heredoc is quoted, so it is expanded on the server,
+          # not here.
+          ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+            "IMAGE='${{ env.IMAGE }}:${{ github.sha }}' \
+             GHCR_USER='${{ github.actor }}' \
+             GHCR_TOKEN='${{ secrets.GITHUB_TOKEN }}' \
+             VIRTUAL_HOST='$VIRTUAL_HOST' \
+             LETSENCRYPT_HOST='$LETSENCRYPT_HOST' \
+             LETSENCRYPT_EMAIL='$LETSENCRYPT_EMAIL' \
+             bash -euo pipefail -s" <<'REMOTE'
+            cd ~/apps/ziadgaser
+
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+            # Deploys the exact commit, not `latest`, so a re-run can't pick up
+            # a newer image than the one this run built. IMAGE arrives in the
+            # environment from the ssh command prefix, which is where compose
+            # reads it for the `${IMAGE:-...}` default.
+            docker compose pull
+            docker compose up -d --remove-orphans
+
+            docker logout ghcr.io
+
+            # Untagged layers only; never touches other projects' images.
+            docker image prune -f
+          REMOTE
+
+      - name: Verify the container is healthy
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+        run: |
+          # The image declares a HEALTHCHECK, so a deploy that starts but can't
+          # serve is caught here rather than discovered by a visitor.
+          ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+            bash -euo pipefail -s <<'REMOTE'
+            for i in $(seq 1 20); do
+              status="$(docker inspect --format '{{.State.Health.Status}}' ziadgaser-com 2>/dev/null || echo missing)"
+              case "$status" in
+                healthy) echo "healthy"; exit 0 ;;
+                unhealthy) echo "container reports unhealthy"; docker logs --tail 40 ziadgaser-com; exit 1 ;;
+              esac
+              sleep 3
+            done
+            echo "timed out waiting for health (last status: ${status:-unknown})"
+            docker logs --tail 40 ziadgaser-com
+            exit 1
+          REMOTE

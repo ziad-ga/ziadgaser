@@ -152,6 +152,181 @@ Both honour `prefers-reduced-motion`, collapsing to a cut plus a short fade
 while keeping the curtain and boot log. Both end by closing the terminal and
 resetting scroll to the top, behind the curtain so neither is visible.
 
+## Deployment
+
+The site is a container serving static files behind the host's existing
+`nginx-proxy` + `acme-companion` pair — the same runtime shape as
+[nourgaser2.0](https://github.com/nourgaser/nourgaser2.0), which shares that
+proxy convention.
+
+The **image is built on GitHub's runners and pulled by the server**, not built
+there:
+
+```
+push to main
+     │
+     ├─▶ build job (ubuntu-latest)
+     │      bun install → astro check → astro build → nginx image
+     │      push to ghcr.io/<owner>/ziadgaser:{latest,<sha>}
+     │
+     └─▶ deploy job (ubuntu-latest)
+            ssh ──▶ docker compose pull && up -d   (pins the <sha> tag)
+                         │
+            nginx-proxy ◀┘  routes the domain, terminates TLS
+```
+
+| file | role |
+| --- | --- |
+| `Dockerfile` | two stages: Bun builder → `nginx:alpine` runtime (49MB) |
+| `nginx/default.conf` | static serving, gzip, per-asset cache tiers |
+| `compose.yml` | proxy wiring; `image` for the server, `build` for local |
+| `.github/workflows/deploy.yml` | build → GHCR → ssh pull/restart |
+| `.dockerignore` | keeps host `node_modules`/`dist`/`.git` out of the context |
+
+TLS and host routing are **not** in this repo. The container serves plain HTTP
+on :80; the proxy reads the `VIRTUAL_*` / `LETSENCRYPT_*` variables from
+`compose.yml`. That's why there's no certbot, no port mapping and no TLS config
+here.
+
+### Why not a self-hosted runner
+
+nourgaser2.0 uses one and builds in place. This repo doesn't, for two reasons:
+
+- **A self-hosted runner on a public repo is a real hazard** — a pull request
+  from a fork can execute code on the runner, i.e. on the server.
+- **Nothing to gain.** Runners earn their keep for private-network access or
+  heavy builds; this build is ~3s and 852KB. The server needs no toolchain, no
+  source checkout and no build load — it pulls an image and swaps a container.
+
+The deploy pins the commit SHA tag rather than `latest`, so re-running an old
+workflow can't ship a newer image than the one it built.
+
+### Server prerequisites (one-time)
+
+- Docker, plus `nginx-proxy` + `acme-companion` attached to an external network
+  named `nginx-proxy` (`docker network create nginx-proxy` if absent).
+- A user whose SSH key is authorised for the deploy, and who can run `docker`.
+- DNS for the domain pointed at the server.
+
+Nothing else: the workflow creates `~/apps/ziadgaser/` and ships `compose.yml`
+there itself.
+
+### GitHub secrets and variables
+
+**Secrets** (*Settings → Secrets and variables → Actions → Secrets*):
+
+| secret | what |
+| --- | --- |
+| `SSH_HOST` | server hostname or IP |
+| `SSH_USER` | deploy user |
+| `SSH_KEY` | that user's **private** key (full PEM, including header/footer) |
+| `SSH_KNOWN_HOSTS` | output of `ssh-keyscan -p 22 your.server` |
+| `SSH_PORT` | optional; defaults to `22` |
+
+`SSH_KNOWN_HOSTS` is pinned deliberately instead of using
+`StrictHostKeyChecking=no`, so a changed host key fails the deploy rather than
+being trusted silently.
+
+No registry credential is needed on the server: the deploy logs in to GHCR with
+the workflow's own short-lived `GITHUB_TOKEN` and logs out again, so the package
+can stay private and no long-lived token is stored on the box.
+
+**Variables** (same page, *Variables* tab) — all optional, since `compose.yml`
+defaults to the real domain. Set them to keep the domain out of the repo:
+
+| variable | example |
+| --- | --- |
+| `VIRTUAL_HOST` | `ziadgaser.com, www.ziadgaser.com` |
+| `LETSENCRYPT_HOST` | `ziadgaser.com, www.ziadgaser.com` |
+| `LETSENCRYPT_EMAIL` | `you@ziadgaser.com` |
+
+### Before the first deploy
+
+- **`site:` in `astro.config.mjs`** (`https://ziadgaser.com`) feeds the canonical
+  link, the `og:` tags and the sitemap. `public/robots.txt` hardcodes the same
+  host — change both together.
+- The apex/`www` 301 lives in `nginx/default.conf`, not at the proxy.
+- The `ziadgaser.sh` wordmark and copyright in `site.yaml` are the *brand* (and
+  the filename you find in `ls`), independent of the `.com` domain. Change them
+  only if you want the brand to match.
+
+### Testing the real artifact locally
+
+What nginx serves is exactly what CI produces, so the image is worth building
+before you push. Either the container on its own:
+
+```sh
+docker build -t ziadgaser:test .
+docker run --rm -p 8099:80 ziadgaser:test
+# the headers that matter:
+curl -I localhost:8099/                     # must-revalidate
+curl -I localhost:8099/content.json         # must-revalidate  ← see below
+curl -I localhost:8099/_astro/<any>.js      # immutable, 1y
+curl -so /dev/null -w '%{http_code}\n' localhost:8099/nope   # 404
+```
+
+…or the whole compose stack, which also exercises the proxy wiring. It needs the
+external network, and there is no port mapping (the proxy would normally provide
+ingress), so reach it from inside the network:
+
+```sh
+docker network create nginx-proxy      # if you don't already have it
+docker compose up -d --build           # `build` is why this works without GHCR
+docker run --rm --network nginx-proxy curlimages/curl -sI http://app/
+docker compose down
+```
+
+### Why not GitHub Pages
+
+It would work — the build is fully static, no adapter, no server runtime. Two
+reasons it isn't used here: the server and proxy already exist, and Pages gives
+no control over response headers (see the `content.json` note below).
+
+### Caching, and the one asset that must not be cached hard
+
+Everything under `/_astro/` is content-hashed, so it's served `immutable` for a
+year. `/content.json` is the **only** build output at a stable, un-hashed path —
+so it's served `must-revalidate`. A hard-cached copy of it could otherwise be
+paired with a freshly-hashed retro chunk after a deploy. That rule is an
+exact-match `location` in `nginx/default.conf` so it wins over the regex blocks.
+
+### Why not GitHub Pages
+
+It would work — the build is fully static, no adapter, no server runtime. Two
+reasons it isn't used here: the server, runner and proxy already exist, and Pages
+gives no control over response headers (see the `content.json` note above).
+
+If you ever do move to Pages, two things will bite:
+
+- **`_astro/` and Jekyll.** Pages runs Jekyll on branch-based deploys, and
+  Jekyll strips underscore-prefixed directories — which is where all the JS, CSS
+  and fonts live. Needs `public/.nojekyll`. The Actions artifact flow bypasses
+  Jekyll.
+- **A `base` path silently breaks the retro view.** Deploying to
+  `<user>.github.io/<repo>` needs `base:` set, and `ViewController.svelte`
+  fetches `'/content.json'` as an absolute path. It would 404 and the retro view
+  would never load, while the terminal reported success. Use an apex custom
+  domain, or change that fetch to `` `${import.meta.env.BASE_URL}content.json` ``.
+
+### Known cost: ~38KB of speculative retro fonts
+
+A cold load fetches two Space Grotesk / Space Mono subsets (~38KB) that nothing
+on the professional page uses. Chromium speculatively prefetches one subset per
+family declared in a render-blocking stylesheet, and the retro chunk's CSS —
+which carries those `@font-face` rules — is hoisted into the page by Astro even
+though the chunk itself is lazy. `document.fonts` confirms the faces are never
+activated.
+
+The lazy split otherwise holds: on a cold load neither `RetroView.js`,
+`TerminalWindow.js` nor `content.json` is requested. Fixing the last 38KB means
+injecting the retro font CSS at transition time instead of importing it in
+`RetroView.svelte` — doable, but `?url` imports don't rewrite the relative
+`woff2` paths inside fontsource's CSS, so it needs care.
+
+Related: `build.inlineStylesheets: 'never'` in `astro.config.mjs` exists because
+Astro's default inlines sub-4KB stylesheets into the document, which put those
+same retro `@font-face` rules into the page source of a view meant to be hidden.
+
 ## Working on this
 
 ### Two views share one document

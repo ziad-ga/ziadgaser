@@ -1,0 +1,33 @@
+# Same deployment model as nourgaser2.0: the container serves plain HTTP on
+# :80 and joins the host's pre-existing `nginx-proxy` network. That proxy
+# (nginx-proxy + acme-companion) reads the VIRTUAL_* and LETSENCRYPT_*
+# variables below to route the domain here and provision TLS — which is why
+# there is no certbot, no port mapping and no TLS config in this repo.
+#
+# `image` and `build` are both set on purpose:
+#   - on the server, CI ships this file and runs `docker compose pull`, which
+#     fetches the image CI already built. Nothing is compiled on the server.
+#   - locally, `docker compose up --build` still builds from source, which is
+#     the fastest way to check the real nginx headers before pushing.
+services:
+  app:
+    container_name: ziadgaser-com
+    image: ${IMAGE:-ghcr.io/ziad-ga/ziadgaser:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      # nginx-proxy routing.
+      VIRTUAL_HOST: ${VIRTUAL_HOST:-ziadgaser.com, www.ziadgaser.com}
+      VIRTUAL_PORT: 80
+
+      # Let's Encrypt provisioning.
+      LETSENCRYPT_HOST: ${LETSENCRYPT_HOST:-ziadgaser.com, www.ziadgaser.com}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-dev@ziadgaser.com}
+    restart: unless-stopped
+    networks:
+      - nginx-proxy
+
+networks:
+  nginx-proxy:
+    external: true

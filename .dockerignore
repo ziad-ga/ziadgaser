@@ -1,0 +1,27 @@
+# Keep the build context to source only.
+#
+# This matters more than it looks: `COPY . .` in the Dockerfile would
+# otherwise pull in the host's `node_modules`, whose native binaries (sharp,
+# used by Astro's image pipeline) are compiled for the host platform and can
+# quietly shadow the ones `bun install` fetches inside the image. It also
+# copies `.git` and a stale `dist/`, which slows every build for nothing.
+node_modules
+dist
+.astro
+
+.git
+.gitignore
+.github
+
+.env
+.env.*
+*.log
+
+.vscode
+.idea
+.DS_Store
+.claude
+.playwright-mcp
+
+# Not needed to build or serve the site.
+README.md
