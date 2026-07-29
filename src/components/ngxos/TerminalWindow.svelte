@@ -500,7 +500,7 @@
         </svg>
         <span>sh</span>
       </span>
-      <span class="ngx-terminal-breadcrumb">guest@ziadgaser:{cwdDisplay()}</span>
+      <span class="ngx-terminal-breadcrumb">guest@ngxos:{cwdDisplay()}</span>
 
       <span class="ngx-terminal-actions">
         <button

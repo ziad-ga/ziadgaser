@@ -130,7 +130,7 @@ export function cwdDisplay(): string {
 }
 
 export function promptLabel(): string {
-  return shellState.programPrompt ?? `[guest@ziadgaser ${cwdDisplay()}]$`;
+  return shellState.programPrompt ?? `[guest@ngxos ${cwdDisplay()}]$`;
 }
 
 function print(line: TermLine): void {
