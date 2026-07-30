@@ -103,8 +103,17 @@ export interface SocialLink {
 export interface ContactData {
   headline: string;
   availability: string;
+  email: string;
   action: DualLabel;
   socials: SocialLink[];
+}
+
+/** True for links that leave the site, so only those get `target="_blank"`
+ *  and `rel="me noopener"`. A same-origin link (the CV PDF) should get
+ *  neither — `rel="me"` in particular is an identity claim, meaningless on
+ *  a file you serve yourself. */
+export function isExternal(href: string): boolean {
+  return /^https?:\/\//i.test(href);
 }
 
 export interface FooterData {

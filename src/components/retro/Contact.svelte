@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { SectionData, SiteContent } from '../../lib/view';
-  import { label } from '../../lib/view';
+  import { isExternal, label } from '../../lib/view';
   import Icon from '../Icon.svelte';
   import SectionHeader from './SectionHeader.svelte';
   import { toneClasses } from './tone';
@@ -30,7 +30,7 @@
          this one an inverted (inset) bevel at rest, which read as a
          permanently pressed button. -->
     <a
-      href="#"
+      href={`mailto:${contact.email}`}
       class="bg-primary text-on-primary hover:bg-primary-fixed bevel-raised active:bevel-pressed hard-shadow font-mono text-label-caps flex cursor-pointer items-center justify-center gap-3 border-[3px] px-8 py-4 uppercase transition-none"
     >
       <Icon name="mail" class="size-5" />
@@ -44,7 +44,8 @@
       <li>
         <a
           href={social.href}
-          rel="me noopener"
+          target={isExternal(social.href) ? '_blank' : undefined}
+          rel={isExternal(social.href) ? 'me noopener noreferrer' : undefined}
           class="text-on-surface-variant group flex flex-col items-center transition-colors {tone.hoverText}"
         >
           <Icon

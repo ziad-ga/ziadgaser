@@ -130,6 +130,7 @@ const site = defineCollection({
     contact: z.object({
       headline: z.string(),
       availability: z.string(),
+      email: z.email(),
       action: dualLabel,
       socials: z.array(
         z.object({

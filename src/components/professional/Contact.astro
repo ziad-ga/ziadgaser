@@ -1,5 +1,6 @@
 ---
 import type { SectionData, SiteContent } from '../../lib/view';
+import { isExternal } from '../../lib/view';
 import Icon from '../Icon.astro';
 import SectionHeader from './SectionHeader.astro';
 import { toneClasses } from './tone';
@@ -32,7 +33,7 @@ const { section, contact } = Astro.props;
 
     <div class="flex flex-col justify-center gap-6 sm:flex-row">
       <a
-        href="#"
+        href={`mailto:${contact.email}`}
         class="bg-action text-on-action neon-glow font-mono text-label-caps rounded-md flex items-center justify-center gap-2 px-8 py-4 uppercase transition-shadow duration-300"
       >
         <Icon name="mail" class="size-4" />
@@ -46,7 +47,8 @@ const { section, contact } = Astro.props;
           <li>
             <a
               href={social.href}
-              rel="me noopener"
+              target={isExternal(social.href) ? '_blank' : undefined}
+              rel={isExternal(social.href) ? 'me noopener noreferrer' : undefined}
               class:list={[
                 'text-on-surface-variant group flex flex-col items-center transition-colors',
                 toneClasses[social.tone].hoverText,

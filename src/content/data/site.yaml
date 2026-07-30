@@ -63,23 +63,31 @@ main:
   contact:
     headline: Ready to Architect the Future?
     availability: Currently accepting new leadership roles for Q4.
+    # Drives the mailto: on the primary contact button in both views.
+    email: ziadgaseralgendi@gmail.com
     action:
       professional: Establish Connection
       retro: PING_ARCHITECT
     socials:
+      # `href` values starting with http are treated as external (new tab,
+      # rel="me noopener"); anything else is a same-origin link.
       - label: GitHub
-        href: 'https://github.com/'
-        icon: code
+        href: 'https://github.com/ziad-ga'
+        icon: github
         tone: primary
       - label: LinkedIn
-        href: 'https://linkedin.com/'
-        icon: work
+        href: 'https://www.linkedin.com/in/ziadalgendi/'
+        icon: linkedin
         tone: secondary
+      - label: CV
+        href: '/cv.pdf'
+        icon: description
+        tone: tertiary
 
   footer:
     copyright:
-      professional: © MMXXIV ZIADGASER.SH — Hand-coded in the void.
-      retro: '© MMXXIV ZIADGASER.SH // HAND-CODED IN THE VOID'
+      professional: © ZIADGASER.SH — Hand-coded in the void.
+      retro: '© ZIADGASER.SH // HAND-CODED IN THE VOID'
     # Attribution for the terminal, which is ported from nourgaser2.0.
     poweredBy:
       label:
