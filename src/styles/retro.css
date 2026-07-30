@@ -82,13 +82,22 @@
   opacity: 0.55;
 }
 
-/* Darkened corners, as if the glass were curved. Also above content. */
+/* Darkened corners, as if the glass were curved.
+ *
+ * Sits at --z-vignette, which is BELOW the sticky nav and the footer and above
+ * the main content — the layering the reference design uses. Getting that
+ * backwards is what made the header's wordmark and CO-OP button look muddy:
+ * they're the leftmost and rightmost elements in a full-width bar, so they
+ * caught the two darkest corners of the gradient.
+ *
+ * With the chrome excluded, the stops can be the reference's own values; there
+ * is no longer a reason to weaken them to protect the header. */
 @utility crt-vignette {
   position: fixed;
   inset: 0;
-  z-index: var(--z-crt);
+  z-index: var(--z-vignette);
   pointer-events: none;
-  background: radial-gradient(circle at center, transparent 45%, rgb(0 0 0 / 0.65) 100%);
+  background: radial-gradient(circle at center, transparent 50%, rgb(0 0 0 / 0.6) 100%);
 }
 
 /* --- Boot cascade -------------------------------------------------- */

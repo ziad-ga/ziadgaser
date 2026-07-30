@@ -46,11 +46,34 @@ const projects = defineCollection({
       architecture: z.string(),
       stack: z.array(z.string()),
       cover: image().optional(),
-      /** Optional extra frames; the professional view shows them as a
-       *  3-up "Media Gallery" strip under the cover. */
+      /** Extra media, shown as a strip under the cover in both views and
+       *  opened in a lightbox. Any number of entries — the strip shows the
+       *  first three and badges the rest.
+       *
+       *  Each entry is EITHER an image or a video, never both:
+       *
+       *    - image: `src: ./path.webp` — goes through Astro's asset pipeline
+       *      (hashed, dimensions known at build time).
+       *    - video: `video: /media/clip.mp4` — a path under `public/`, because
+       *      the pipeline only processes images. `poster` is optional; without
+       *      it the browser shows the first frame.
+       */
       gallery: z
-        .array(z.object({ src: image(), alt: z.string() }))
-        .max(3)
+        .array(
+          z
+            .object({
+              src: image().optional(),
+              video: z.string().optional(),
+              poster: image().optional(),
+              alt: z.string(),
+            })
+            .refine((entry) => Boolean(entry.src) !== Boolean(entry.video), {
+              message: "gallery entry needs exactly one of 'src' (image) or 'video'",
+            })
+            .refine((entry) => !(entry.poster && entry.src), {
+              message: "'poster' only applies to video entries",
+            })
+        )
         .optional(),
       link: z.object({
         href: z.string(),
@@ -103,55 +126,62 @@ const site = defineCollection({
   // site.yaml is a keyed map (one `main` entry), so the id comes from the
   // YAML key and is not part of the entry data — unlike the array-shaped
   // collections above, which carry their own `id` field.
-  schema: z.object({
-    wordmark: z.string(),
-    nav: z.array(
-      z.object({
-        href: z.string(),
-        label: dualLabel,
-      })
-    ),
-    cta: dualLabel,
-    hero: z.object({
-      availability: z.string(),
-      headlineLead: z.string(),
-      headlineAccent: z.string(),
-      body: z.string(),
-      primaryAction: dualLabel,
-      secondaryAction: dualLabel,
-    }),
-    narrative: z.object({
-      /** Retro renders these as `>`-prefixed log lines. */
-      paragraphs: z.array(z.string()),
-      /** Set apart by a rule in both views; retro prefixes it with `#`. */
-      aside: z.string(),
-      retroPath: z.string(),
-    }),
-    contact: z.object({
-      headline: z.string(),
-      availability: z.string(),
-      email: z.email(),
-      action: dualLabel,
-      socials: z.array(
+  // Function form so `image()` is in scope: it resolves paths relative to
+  // site.yaml and fails the build on a typo, which a bare `z.string()` path
+  // would not.
+  schema: ({ image }) =>
+    z.object({
+      wordmark: z.string(),
+      nav: z.array(
         z.object({
-          label: z.string(),
           href: z.string(),
-          icon: iconName,
-          tone,
+          label: dualLabel,
         })
       ),
-    }),
-    footer: z.object({
-      copyright: dualLabel,
-      /** Attribution for the terminal. Both views render it. */
-      poweredBy: z.object({
-        label: dualLabel,
-        href: z.string(),
+      cta: dualLabel,
+      hero: z.object({
+        availability: z.string(),
+        headlineLead: z.string(),
+        headlineAccent: z.string(),
+        body: z.string(),
+        primaryAction: dualLabel,
+        secondaryAction: dualLabel,
+        /** Decorative art beside the headline. Purely optional — the hero
+         *  lays out fine without it. */
+        figure: image().optional(),
       }),
-      links: z.array(z.object({ label: z.string() })),
-      readouts: z.array(z.string()),
+      narrative: z.object({
+        /** Retro renders these as `>`-prefixed log lines. */
+        paragraphs: z.array(z.string()),
+        /** Set apart by a rule in both views; retro prefixes it with `#`. */
+        aside: z.string(),
+        retroPath: z.string(),
+      }),
+      contact: z.object({
+        headline: z.string(),
+        availability: z.string(),
+        email: z.email(),
+        action: dualLabel,
+        socials: z.array(
+          z.object({
+            label: z.string(),
+            href: z.string(),
+            icon: iconName,
+            tone,
+          })
+        ),
+      }),
+      footer: z.object({
+        copyright: dualLabel,
+        /** Attribution for the terminal. Both views render it. */
+        poweredBy: z.object({
+          label: dualLabel,
+          href: z.string(),
+        }),
+        links: z.array(z.object({ label: z.string() })),
+        readouts: z.array(z.string()),
+      }),
     }),
-  }),
 });
 
 export const collections = { projects, stack, services, sections, site };

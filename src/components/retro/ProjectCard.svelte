@@ -1,12 +1,29 @@
 <script lang="ts">
   import type { ProjectData } from '../../lib/view';
   import { label } from '../../lib/view';
+  import { attachLightbox } from '../../lib/lightbox';
+  import MediaThumb from '../MediaThumb.svelte';
   import Icon from '../Icon.svelte';
   import { toneClasses } from './tone';
 
   let { project }: { project: ProjectData } = $props();
 
   const tone = $derived(toneClasses[project.retroTone]);
+
+  // Same three-tile cap as the professional card, for the same reason: the
+  // retro grid puts cards side by side, and extra thumb rows would make one
+  // taller than its neighbours.
+  const STRIP_LIMIT = 3;
+  const strip = $derived(project.gallery.slice(0, STRIP_LIMIT));
+  const hidden = $derived(project.gallery.length - strip.length);
+
+  // The retro view is a Svelte island, so it wires the shared lightbox
+  // directly instead of via a `<script>` tag. `attachLightbox` is reused so
+  // the two views cannot drift in how they open it.
+  function bindGallery(node: HTMLElement) {
+    const detach = attachLightbox(node, project.gallery, 'retro');
+    return { destroy: detach };
+  }
 </script>
 
 <article
@@ -49,6 +66,30 @@
       </div>
     {/if}
   </div>
+
+  <!-- The retro view previously dropped `gallery` on the floor, so project
+       media only existed in the professional view. Same strip, bevelled to
+       match the monitor frames around it. -->
+  {#if project.gallery.length > 0}
+    <div
+      class="border-outline-variant mx-2 mb-2 border-t-2 border-dashed pt-2"
+      use:bindGallery
+    >
+      <p class="text-surface-tint font-mono text-label-caps mb-1 uppercase">&gt; MEDIA</p>
+      <ul class="grid grid-cols-3 gap-2">
+        {#each strip as item, i (i)}
+          <li class="border-outline-variant bevel-recessed border-2">
+            <MediaThumb
+              {item}
+              index={i}
+              hiddenCount={i === strip.length - 1 ? hidden : 0}
+              class="grayscale transition-all hover:grayscale-0 motion-reduce:transition-none"
+            />
+          </li>
+        {/each}
+      </ul>
+    </div>
+  {/if}
 
   <div class="bg-surface-container-low flex grow flex-col justify-between gap-4 p-4">
     <div>

@@ -19,6 +19,8 @@ stack:
   - TypeScript
   - WebGL
 cover: ../../assets/projects/indoor-maps.svg
+# Any number of entries. The card shows the first three and badges the rest
+# ("+2" here); the lightbox holds all of them.
 gallery:
   - src: ../../assets/projects/indoor-maps.svg
     alt: Wireframe view of the extruded floorplan
@@ -26,6 +28,19 @@ gallery:
     alt: Heat map of raycast hit density
   - src: ../../assets/projects/data-pipeline.svg
     alt: High-fidelity render of the assembled scene
+  - src: ../../assets/projects/indoor-maps.svg
+    alt: BVH partitioning overlay
+  - src: ../../assets/projects/data-pipeline.svg
+    alt: Frame timing under load
+  # Video entries use `video` instead of `src`, pointing at a file under
+  # public/ — Astro's asset pipeline only processes images, so videos are not
+  # hashed or optimised. `poster` is an optional still frame (an image, so it
+  # DOES go through the pipeline); without one the browser shows frame zero.
+  # Uncomment once a real file exists at that path:
+  #
+  # - video: /media/walkthrough.mp4
+  #   poster: ../../assets/projects/split-screen.svg
+  #   alt: Walkthrough of raycast interaction
 link:
   href: '#'
   label:

@@ -36,6 +36,7 @@
 @import './retro.css';
 @import './ngxos.css';
 @import './transitions.css';
+@import './lightbox.css';
 
 @theme {
   /* --- Typography families (semantic, 3 roles) --------------------- */
@@ -185,6 +186,14 @@
      transition curtain can never be reasoned about in isolation. The CRT
      effect sits ABOVE page content (the reference had it behind, which is
      the scanline bug) but BELOW the terminal. */
+  /* The vignette sits BELOW the chrome and above the content, matching the
+     reference design (vignette z-40, nav/footer z-50, main z-10). Above the
+     chrome it darkened the wordmark and the CO-OP button — the leftmost and
+     rightmost elements, i.e. the two worst corners — so the header's accents
+     read muddy against a design that has them vivid.
+     The scanline canvas is a different case and stays above everything: it
+     composites with `screen`, so it lightens rather than dulls. */
+  --z-vignette: 40;
   --z-nav: 50;
   --z-crt: 60;
   --z-view: 100;

@@ -18,7 +18,22 @@ async function loadSite(): Promise<SiteData> {
     throw new Error("src/content/data/site.yaml is missing its 'main' entry");
   }
 
-  return main.data;
+  const { hero, ...rest } = main.data;
+
+  return {
+    ...rest,
+    hero: {
+      ...hero,
+      // Reduced from ImageMetadata to a plain object for the same reason as a
+      // project cover: this has to survive serialisation into the retro
+      // island's props.
+      figure: hero.figure && {
+        src: hero.figure.src,
+        width: hero.figure.width,
+        height: hero.figure.height,
+      },
+    },
+  };
 }
 
 export async function loadContent(): Promise<SiteContent> {
@@ -60,12 +75,25 @@ export async function loadContent(): Promise<SiteContent> {
             alt: data.title,
           }
         : undefined,
-      gallery: (data.gallery ?? []).map((frame) => ({
-        src: frame.src.src,
-        width: frame.src.width,
-        height: frame.src.height,
-        alt: frame.alt,
-      })),
+      // Collapsed to a discriminated union here so no component has to work
+      // out which of `src`/`video` the author filled in. The schema has
+      // already guaranteed exactly one of them is present.
+      gallery: (data.gallery ?? []).map((entry) =>
+        entry.video
+          ? {
+              kind: 'video' as const,
+              src: entry.video,
+              poster: entry.poster?.src,
+              alt: entry.alt,
+            }
+          : {
+              kind: 'image' as const,
+              src: entry.src!.src,
+              width: entry.src!.width,
+              height: entry.src!.height,
+              alt: entry.alt,
+            }
+      ),
       link: data.link,
     })),
     stack: stackEntries.sort(byOrder).map(({ data }) => ({

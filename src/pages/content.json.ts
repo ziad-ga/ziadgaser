@@ -18,6 +18,14 @@ export const GET: APIRoute = async () =>
   new Response(JSON.stringify(await loadContent()), {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
+      // Must revalidate, and deliberately NOT `max-age=3600`.
+      //
+      // This is the only build output served from a stable, un-hashed path, so
+      // a cached copy can outlive the hashed retro chunk it belongs with.
+      // `nginx/default.conf` already enforces revalidation in production — but
+      // it used to say `max-age=3600` here, which meant the two disagreed and
+      // in dev (no nginx) the browser served an hour-stale retro view after
+      // every content edit. Keep this in step with the nginx rule.
+      'Cache-Control': 'public, max-age=0, must-revalidate',
     },
   });

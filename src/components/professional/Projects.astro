@@ -78,77 +78,9 @@ const { section, projects } = Astro.props;
 </section>
 
 <script>
-  // Progressive enhancement: the rail is a plain scroll container that works
-  // without this, so failures degrade to "no arrows", never "no content".
-  const smoothOrInstant = (): ScrollBehavior =>
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  // Shared with the retro view — see src/lib/carousel.ts. Progressive
+  // enhancement: the rail scrolls on its own, this only adds the controls.
+  import { attachCarousels } from '../../lib/carousel';
 
-  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
-    const rail = root.querySelector<HTMLElement>('[data-carousel-rail]');
-    const controls = root.querySelector<HTMLElement>('[data-carousel-controls]');
-    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-carousel-item]'));
-    const dots = Array.from(root.querySelectorAll<HTMLElement>('[data-carousel-dot]'));
-    const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
-    const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
-
-    if (!rail || !controls || items.length === 0) {
-      return;
-    }
-
-    // Hidden rather than disabled when nothing overflows: controls for a
-    // rail that cannot scroll are noise, not a disabled affordance.
-    const syncControlVisibility = () => {
-      controls.hidden = rail.scrollWidth - rail.clientWidth <= 1;
-    };
-
-    const syncActive = () => {
-      const railStart = rail.getBoundingClientRect().left;
-      let closest = 0;
-      let smallest = Infinity;
-
-      items.forEach((item, index) => {
-        const distance = Math.abs(item.getBoundingClientRect().left - railStart);
-
-        if (distance < smallest) {
-          smallest = distance;
-          closest = index;
-        }
-      });
-
-      dots.forEach((dot, index) => dot.setAttribute('aria-selected', String(index === closest)));
-
-      if (prev) prev.disabled = rail.scrollLeft <= 1;
-      if (next) next.disabled = rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1;
-    };
-
-    const scrollByCard = (direction: 1 | -1) => {
-      const gap = Number.parseFloat(getComputedStyle(rail).columnGap) || 0;
-      rail.scrollBy({
-        left: (items[0].getBoundingClientRect().width + gap) * direction,
-        behavior: smoothOrInstant(),
-      });
-    };
-
-    prev?.addEventListener('click', () => scrollByCard(-1));
-    next?.addEventListener('click', () => scrollByCard(1));
-
-    dots.forEach((dot, index) => {
-      dot.addEventListener('click', () => {
-        items[index].scrollIntoView({
-          behavior: smoothOrInstant(),
-          block: 'nearest',
-          inline: 'start',
-        });
-      });
-    });
-
-    rail.addEventListener('scroll', syncActive, { passive: true });
-    window.addEventListener('resize', () => {
-      syncControlVisibility();
-      syncActive();
-    });
-
-    syncControlVisibility();
-    syncActive();
-  });
+  attachCarousels();
 </script>

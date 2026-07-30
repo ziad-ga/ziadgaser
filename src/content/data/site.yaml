@@ -37,6 +37,8 @@ main:
     primaryAction:
       professional: Explore Projects
       retro: START MISSION
+    # Path is relative to this file. Drop the line to remove the art.
+    figure: ../../assets/hero.png
     secondaryAction:
       professional: Technical Arsenal
       retro: VIEW TECH TREE

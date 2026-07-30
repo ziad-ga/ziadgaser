@@ -14,12 +14,22 @@
 >
   <a
     href="#top"
-    class="text-primary-fixed bg-surface-container font-display text-headline-md border-2 border-t-(--color-outline) border-r-(--color-surface-tint) border-b-(--color-surface-tint) border-l-(--color-outline) px-2 tracking-tight"
+    class="text-primary-fixed bg-surface-container font-display text-headline-md border-2 border-t-(--color-outline) border-r-(--color-surface-tint) border-b-(--color-surface-tint) border-l-(--color-outline) px-2 tracking-tight uppercase"
   >
+    <!-- Uppercased here rather than in content: the wordmark is `ziadgaser.sh`
+         everywhere else, and only this view shouts. Matches the design, and the
+         rest of the retro chrome. -->
     {site.wordmark}
   </a>
 
-  <div class="hidden gap-4 md:flex">
+  <!-- Switches at `lg`, not `md`, for the same reason as the professional nav —
+       but this bar is the tighter of the two: the bevelled buttons need 965px
+       (175 wordmark + 742 buttons + 48 padding) against professional's 799, so
+       at 768 it overlapped badly.
+       The gap tightens to 8px between `lg` and `xl` to leave slack, because
+       these labels come from content and a longer one would otherwise push the
+       row back into the wordmark. -->
+  <div class="hidden gap-2 lg:flex xl:gap-4">
     {#each site.nav as item (item.href)}
       <a
         href={item.href}
@@ -41,7 +51,7 @@
        one opens a real panel. -->
   <button
     type="button"
-    class="text-primary-fixed border-outline bg-surface-container border-2 p-1 md:hidden"
+    class="text-primary-fixed border-outline bg-surface-container border-2 p-1 lg:hidden"
     aria-expanded={menuOpen}
     aria-controls="retro-mobile-nav"
     onclick={() => (menuOpen = !menuOpen)}
@@ -53,7 +63,7 @@
   {#if menuOpen}
     <div
       id="retro-mobile-nav"
-      class="bg-surface-container-low border-outline px-margin-mobile absolute inset-x-0 top-full flex flex-col gap-2 border-x-4 border-b-4 py-4 md:hidden"
+      class="bg-surface-container-low border-outline px-margin-mobile absolute inset-x-0 top-full flex flex-col gap-2 border-x-4 border-b-4 py-4 lg:hidden"
     >
       {#each site.nav as item (item.href)}
         <a

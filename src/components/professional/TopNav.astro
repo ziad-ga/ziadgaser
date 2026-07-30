@@ -19,7 +19,10 @@ const { site } = Astro.props;
       {site.wordmark}
     </a>
 
-    <nav class="hidden gap-8 md:flex" aria-label="Sections">
+    <!-- Switches at `lg`, not `md`. The bar needs 799px for its content
+         (147 wordmark + 407 links + 149 CTA + 96 padding), so at 768 the links
+         ran straight through the wordmark. -->
+    <nav class="hidden gap-8 lg:flex" aria-label="Sections">
       {
         site.nav.map((item) => (
           <a
@@ -34,7 +37,7 @@ const { site } = Astro.props;
 
     <a
       href="#contact"
-      class="bg-action text-on-action neon-glow font-mono text-label-caps rounded-md hidden items-center justify-center px-6 py-2 uppercase transition-shadow duration-300 md:inline-flex"
+      class="bg-action text-on-action neon-glow font-mono text-label-caps rounded-md hidden items-center justify-center px-6 py-2 uppercase transition-shadow duration-300 lg:inline-flex"
     >
       {site.cta.professional}
     </a>
@@ -44,7 +47,7 @@ const { site } = Astro.props;
       menu works before (and without) any JS — this view ships none of its
       own. The summary is the hamburger; the panel drops below the header.
     -->
-    <details class="group/menu md:hidden" data-mobile-menu>
+    <details class="group/menu lg:hidden" data-mobile-menu>
       <summary
         class="text-on-surface focus-visible:outline-accent flex size-9 cursor-pointer list-none items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden"
         aria-label="Toggle navigation"

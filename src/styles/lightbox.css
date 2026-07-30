@@ -1,0 +1,232 @@
+/* ------------------------------------------------------------------ */
+/* Media lightbox                                                      */
+/*                                                                     */
+/* The dialog lives on <body>, outside the retro view's subtree, so it   */
+/* cannot inherit those tokens — `openLightbox` stamps `data-view` on it */
+/* and the scoped block in theme.css does the rest. Everything below     */
+/* therefore reads tokens and works in both palettes unchanged.         */
+/* ------------------------------------------------------------------ */
+
+.lightbox {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  overflow: hidden;
+}
+
+.lightbox::backdrop {
+  background: rgb(0 0 0 / 0.88);
+  backdrop-filter: blur(4px);
+}
+
+.lightbox-frame {
+  display: grid;
+  grid-template-areas:
+    'prev stage next'
+    '.    caption .'
+    '.    counter .';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--spacing-gutter);
+  width: 100%;
+  height: 100%;
+  padding: clamp(1rem, 4vw, 3rem);
+  box-sizing: border-box;
+}
+
+.lightbox-stage {
+  grid-area: stage;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* `contain` rather than a fixed size: portrait and landscape media both fit
+   without cropping, and a video keeps its own aspect ratio. */
+.lightbox-media {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-container-lowest);
+}
+
+.lightbox:not(.lightbox--instant) .lightbox-media {
+  animation: lightbox-in 200ms var(--ease-snap, ease-out) 1;
+}
+
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lightbox-caption {
+  grid-area: caption;
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-body-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.lightbox-counter {
+  grid-area: counter;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-label-xs);
+  letter-spacing: 0.1em;
+  color: var(--color-outline);
+}
+
+/* --- Controls ------------------------------------------------------ */
+.lightbox-close,
+.lightbox-nav {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--color-on-surface);
+  background: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-md);
+  transition: background-color 150ms ease;
+}
+
+.lightbox-close:hover,
+.lightbox-nav:hover,
+.lightbox-close:focus-visible,
+.lightbox-nav:focus-visible {
+  background: var(--color-surface-container-highest);
+  color: var(--color-accent);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: clamp(0.5rem, 2vw, 1.5rem);
+  right: clamp(0.5rem, 2vw, 1.5rem);
+  z-index: 1;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.lightbox-nav {
+  width: 2.75rem;
+  height: 4.5rem;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.lightbox-nav--prev {
+  grid-area: prev;
+}
+
+.lightbox-nav--next {
+  grid-area: next;
+}
+
+.lightbox-nav[hidden],
+.lightbox-counter[hidden] {
+  display: none;
+}
+
+/* Touch targets stay put, but the arrows overlay the media on narrow screens
+   rather than stealing width from it. */
+@media (max-width: 640px) {
+  .lightbox-frame {
+    grid-template-areas:
+      'stage'
+      'caption'
+      'counter';
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lightbox-nav {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 1;
+  }
+
+  .lightbox-nav--prev {
+    left: 0.25rem;
+  }
+
+  .lightbox-nav--next {
+    right: 0.25rem;
+  }
+}
+
+/* --- Thumbnail strip ----------------------------------------------- */
+/* Shared by both views: the frame styling differs (glass vs bevel) but the
+   badge overlays behave identically, so they live here once. */
+.media-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+}
+
+.media-thumb > img,
+.media-thumb > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Play affordance for video entries. */
+.media-thumb-badge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: rgb(0 0 0 / 0.25);
+  color: #fff;
+}
+
+.media-thumb-badge svg {
+  width: 2rem;
+  height: 2rem;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.6));
+}
+
+/* "+N" for the items the strip doesn't have room to show. */
+.media-thumb-more {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: rgb(0 0 0 / 0.66);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: var(--text-body-md);
+  letter-spacing: 0.05em;
+}

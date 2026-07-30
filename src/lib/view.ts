@@ -33,6 +33,20 @@ export interface ImageRef {
   alt: string;
 }
 
+/** A gallery entry, normalised from the schema's either/or shape into a
+ *  discriminated union so components can switch on `kind` instead of probing
+ *  which field happens to be set. Serializable, because the retro view
+ *  receives it as JSON. */
+export type MediaRef =
+  | ({ kind: 'image' } & ImageRef)
+  | {
+      kind: 'video';
+      src: string;
+      /** Optional still frame; without it the browser shows frame one. */
+      poster?: string;
+      alt: string;
+    };
+
 export interface ProjectData {
   id: string;
   title: string;
@@ -46,7 +60,7 @@ export interface ProjectData {
   architecture: string;
   stack: string[];
   cover?: ImageRef;
-  gallery: ImageRef[];
+  gallery: MediaRef[];
   link: { href: string; label: DualLabel };
 }
 
@@ -78,6 +92,14 @@ export interface NavItem {
   label: DualLabel;
 }
 
+/** Art that carries no information, so it has no `alt` — distinct from
+ *  `ImageRef`, where the alt text is content and therefore required. */
+export interface DecorativeImage {
+  src: string;
+  width: number;
+  height: number;
+}
+
 export interface HeroData {
   availability: string;
   headlineLead: string;
@@ -85,6 +107,7 @@ export interface HeroData {
   body: string;
   primaryAction: DualLabel;
   secondaryAction: DualLabel;
+  figure?: DecorativeImage;
 }
 
 export interface NarrativeData {

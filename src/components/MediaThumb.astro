@@ -1,0 +1,71 @@
+---
+// One gallery tile, shared by both views so the video/overflow affordances
+// can't drift apart. The surrounding frame (glass vs bevel) is the caller's
+// business; this owns the media and the badges.
+import type { MediaRef } from '../lib/view';
+
+interface Props {
+  item: MediaRef;
+  /** Index into the FULL gallery, which is what the lightbox opens at — not
+   *  the tile's position in the (possibly truncated) strip. */
+  index: number;
+  /** When set, this tile is the last visible one and covers N hidden items. */
+  hiddenCount?: number;
+  class?: string;
+}
+
+const { item, index, hiddenCount = 0, class: className } = Astro.props;
+
+const label =
+  hiddenCount > 0
+    ? `View all media, ${hiddenCount} more`
+    : item.kind === 'video'
+      ? `Play video: ${item.alt}`
+      : `View image: ${item.alt}`;
+---
+
+<button
+  type="button"
+  class:list={['media-thumb', className]}
+  data-lightbox-item={index}
+  aria-label={label}
+>
+  {
+    item.kind === 'video' ? (
+      <video
+        src={item.src}
+        poster={item.poster}
+        preload="metadata"
+        muted
+        playsinline
+        tabindex="-1"
+        aria-hidden="true"
+      />
+    ) : (
+      <img
+        src={item.src}
+        width={item.width}
+        height={item.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    )
+  }
+
+  {
+    /* Badges are mutually exclusive: a "+N" tile already implies "there is
+       more", so stacking a play icon on it would just be busy. */
+    hiddenCount > 0 ? (
+      <span class="media-thumb-more">+{hiddenCount}</span>
+    ) : (
+      item.kind === 'video' && (
+        <span class="media-thumb-badge">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M8 5v14l11-7z" />
+          </svg>
+        </span>
+      )
+    )
+  }
+</button>

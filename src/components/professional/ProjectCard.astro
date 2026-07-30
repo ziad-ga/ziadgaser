@@ -1,6 +1,7 @@
 ---
 import type { ProjectData } from '../../lib/view';
 import Icon from '../Icon.astro';
+import MediaThumb from '../MediaThumb.astro';
 import { toneClasses } from './tone';
 
 interface Props {
@@ -9,6 +10,14 @@ interface Props {
 
 const { project } = Astro.props;
 const tone = toneClasses[project.tone];
+
+// The strip shows three tiles at most, so a project with ten screenshots
+// doesn't reflow into extra rows and make this card taller than its siblings.
+// Anything beyond that is reachable through the lightbox, and the third tile
+// says how much is hidden.
+const STRIP_LIMIT = 3;
+const strip = project.gallery.slice(0, STRIP_LIMIT);
+const hidden = project.gallery.length - strip.length;
 ---
 
 <article class="glass-panel rounded-xl group flex h-full flex-col overflow-hidden">
@@ -36,19 +45,20 @@ const tone = toneClasses[project.tone];
 
   {
     project.gallery.length > 0 && (
-      <div class="border-outline-variant/30 bg-surface-container-lowest/50 border-b px-6 py-4">
+      <div
+        class="border-outline-variant/30 bg-surface-container-lowest/50 border-b px-6 py-4"
+        data-gallery
+        data-gallery-media={JSON.stringify(project.gallery)}
+      >
         <h4 class="text-outline font-mono text-label-xs mb-2 uppercase">Media Gallery</h4>
         <ul class="grid grid-cols-3 gap-2">
-          {project.gallery.map((frame) => (
-            <li class="border-outline-variant/30 aspect-video overflow-hidden rounded-md border">
-              <img
-                src={frame.src}
-                width={frame.width}
-                height={frame.height}
-                alt={frame.alt}
-                loading="lazy"
-                decoding="async"
-                class="h-full w-full object-cover opacity-80 transition-opacity hover:opacity-100"
+          {strip.map((item, i) => (
+            <li class="border-outline-variant/30 overflow-hidden rounded-md border">
+              <MediaThumb
+                item={item}
+                index={i}
+                hiddenCount={i === strip.length - 1 ? hidden : 0}
+                class="opacity-80 transition-opacity hover:opacity-100"
               />
             </li>
           ))}
@@ -100,3 +110,29 @@ const tone = toneClasses[project.tone];
     </div>
   </div>
 </article>
+
+<script>
+  // Progressive enhancement, like the carousel: without this the thumbs are
+  // inert buttons rather than broken links, and the media is still visible.
+  //
+  // The full gallery travels in a data attribute rather than being serialised
+  // into a module: this component renders once per project, so each card's
+  // script tag would otherwise need its own scoped copy of the list.
+  import { attachLightbox } from '../../lib/lightbox';
+  import type { MediaRef } from '../../lib/view';
+
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+    const raw = gallery.dataset.galleryMedia;
+
+    if (!raw) {
+      return;
+    }
+
+    try {
+      attachLightbox(gallery, JSON.parse(raw) as MediaRef[], 'professional');
+    } catch {
+      // Malformed payload: leave the thumbs inert rather than throwing and
+      // taking the rest of the page's scripts down with it.
+    }
+  });
+</script>

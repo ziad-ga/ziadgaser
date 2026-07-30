@@ -64,6 +64,41 @@ label:
 card (professional runs cyan/red/blue where retro runs lime/magenta/cyan), so
 entries can carry a `retroTone` override.
 
+### Project media
+
+Each project takes a `cover` plus any number of `gallery` entries. The card
+shows the first **three** as a thumbnail strip and badges the remainder (`+4`);
+clicking any tile opens a lightbox holding the whole set. The cap keeps a
+project with twenty screenshots from growing its card taller than the ones
+beside it.
+
+Images go through Astro's asset pipeline (hashed, dimensions known at build
+time). Videos cannot — the pipeline only handles images — so they live under
+`public/` and are referenced by path:
+
+```yaml
+gallery:
+  - src: ../../assets/projects/thing.webp   # image, via the pipeline
+    alt: What it shows
+  - video: /media/clip.mp4                  # video, from public/
+    poster: ../../assets/projects/still.webp # optional still frame
+    alt: What it shows
+```
+
+An entry needs **exactly one** of `src` or `video`; the schema rejects both or
+neither, and `poster` is only valid on a video. Videos are not compressed or
+transcoded by the build, so bring them already web-sized (H.264 MP4 or VP9
+WebM). A video tile gets a play badge and, in the lightbox, native controls;
+playback stops and the buffer is released when you navigate away or close.
+
+The viewer is `src/lib/lightbox.ts` — plain DOM rather than a component,
+because the professional view is static HTML and the retro view is Svelte, and
+a framework-agnostic module is the one thing both can call. It is built on
+`<dialog>`/`showModal()`, which supplies focus trapping, Escape-to-close and
+page inertness for free. Arrow keys and horizontal swipe navigate; the strip
+tiles are `<button>`s, so keyboard and screen-reader users get the same route
+in.
+
 ### Icons
 
 `icon` fields are validated against `src/lib/icons.ts`, which holds inline SVG

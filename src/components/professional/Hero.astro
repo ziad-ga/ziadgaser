@@ -19,12 +19,18 @@ const { hero } = site;
   data-ngx-section={section.id}
   data-ngx-label={section.heading.professional}
 >
-  <!-- Decorative 4x4 lattice, echoing the blueprint grid at a larger scale. -->
+  <!-- Decorative 4x4 lattice, echoing the blueprint grid at a larger scale,
+       with the ASCII figure stacked over it — the figure's background is
+       transparent, so the grid reads through it.
+       Absolutely positioned so none of this adds to the hero's height or pushes
+       the headline around.
+       `opacity-20` sits on the grid rather than this wrapper, where it used to
+       be — on the wrapper it would fade the figure to 20% too. -->
   <div
-    class="pointer-events-none absolute top-1/4 right-0 hidden h-1/2 w-1/3 opacity-20 md:block"
+    class="pointer-events-none absolute top-1/4 right-0 hidden h-1/2 w-1/3 md:block"
     aria-hidden="true"
   >
-    <div class="border-primary/20 grid h-full w-full grid-cols-4 grid-rows-4 border">
+    <div class="border-primary/20 grid h-full w-full grid-cols-4 grid-rows-4 border opacity-20">
       {
         Array.from({ length: 16 }, (_, index) => (
           <div
@@ -37,6 +43,22 @@ const { hero } = site;
         ))
       }
     </div>
+
+    {/* Gated at `xl` rather than following the lattice's `md`: the grid is
+        faint enough to sit under the headline harmlessly, but at 768-1279 the
+        figure lands at full opacity right on top of the headline and body copy.
+        Above 1280 the `max-w-3xl` measure leaves it ~150px of clearance. */}
+    {
+      hero.figure && (
+        <img
+          src={hero.figure.src}
+          width={hero.figure.width}
+          height={hero.figure.height}
+          alt=""
+          class="absolute top-1/2 left-1/2 hidden h-[120%] w-auto -translate-x-1/2 -translate-y-1/2 xl:block"
+        />
+      )
+    }
   </div>
 
   <div class="relative z-10 max-w-3xl">
