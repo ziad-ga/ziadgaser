@@ -1,0 +1,103 @@
+---
+order: 2
+title: Fruit-Sorting Robot Arm
+retroTitle: FRUIT-SORTING ROBOT ARM
+retroSlug: STAGE_02_ARM
+icon: precision-manufacturing
+status: Robotics
+tone: secondary
+retroTone: secondary
+problem: >-
+  Closing the loop from a camera frame to physical motion, on hardware with no
+  feedback of its own. A vision model can say which fruit is ripe; a six-servo
+  arm can only be told angles. Everything between those two facts had to be
+  built, wired and powered.
+architecture: >-
+  Three stages joined by a serial link: a Python front end that finds the arm by
+  handshaking every serial port on the machine, a hosted vision model that
+  classifies each captured frame, and an Arduino state machine that turns a
+  single command byte into a sequenced pick-and-place. Poses are declared as
+  named angle constants and motions compose them, so the arm's vocabulary is
+  data rather than control flow.
+stack:
+  - Arduino
+  - Python
+  - OpenCV
+  - Roboflow
+gallery:
+  - src: ../../assets/projects/robot_arm/robot_arm.jpg
+    alt: Fruit-sorting robot arm in action
+  - video: /media/robot_arm.mp4
+    poster: ../../assets/projects/robot_arm/robot_arm.jpg
+    alt: Fruit-sorting robot arm in action
+
+cover: ../../assets/projects/robot_arm/robot_arm.jpg
+link:
+  href: https://github.com/ziad-ga/Fruit-Classifier-Robot-Arm
+  label:
+    professional: Inspect Repository
+    retro: DECRYPT_SOURCE
+---
+
+A 6DOF arm that watches a fruit through a webcam, decides whether it is ripe,
+and drops it into one of two bowls. I built and wired the hardware; the software
+was a shared effort.
+
+## Finding the arm without being told where it is
+
+A serial project usually starts with a hardcoded port — `COM3` on the developer's
+machine, and a support conversation for everyone else. This one discovers the arm
+instead. It enumerates candidate ports per platform (`COM1..256` on Windows,
+globbing `/dev/tty*` on Linux and macOS), opens each at 9600 baud, sends a single
+`S`, and waits for the Arduino to answer `Arduino Ack`. The port that replies is
+the arm.
+
+That handshake runs on a daemon thread while the Tkinter window animates a
+spinner, so the interface stays responsive during the several seconds of probing
+that opening a serial port costs. When the acknowledgement lands, the spinner
+tears itself down and hands the live connection to the control window.
+
+## Poses as data, motions as composition
+
+The Arduino sketch keeps every angle in a named constant, grouped by pose —
+default, picking, dropping, after-picking, rotated-left, rotated-right — and each
+pose is a function that writes only the joints it changes. Complete motions are
+then compositions of poses with delays between them, so `pickToLeftBowl` reads as
+a sequence of intents rather than a list of servo values.
+
+The practical payoff is calibration. Adjusting where the arm reaches for the
+fruit means editing one constant, not hunting for a number buried in a motion
+sequence. It also keeps the two sorting motions honestly identical: they differ
+by exactly one pose, which is the only thing that should differ.
+
+## The wiring shows up in the code
+
+`initServos` writes every joint to its default angle *before* attaching any servo
+to its pin, then attaches them one at a time with a 500ms stagger.
+
+Both halves of that matter, and neither is obvious from software alone. A servo
+that is attached before it has a target snaps to whatever the idle pulse width
+implies, which on a loaded arm means a jolt against its own weight. Staggering
+the attachments then keeps all six motors from drawing startup current at the
+same instant — the reason the motors run from a repurposed PC power supply rather
+than from the Arduino's regulator, which could not survive six simultaneous
+stalls.
+
+## Classification
+
+Frames go to a hosted Roboflow model trained to tell ripe strawberries from
+unripe ones, at a 50% confidence floor with 30% overlap suppression. Of whatever
+comes back, the highest-confidence detection wins and collapses to one byte on
+the wire: `1` sorts right, `0` sorts left. The Arduino's `loop` reads that byte
+and runs the matching sequence, returning to the default pose afterwards so every
+cycle starts from a known position.
+
+## What it does not do
+
+Worth being straight about the limits, because they were the right trade-offs for
+a build on this timescale and not oversights to gloss over. Inference is a network
+round trip, not on-device, so the cycle time is dominated by upload latency and
+paced at roughly four seconds. The arm is open-loop: it has no way to confirm it
+actually closed on the fruit, and recovery from a missed grab is a human picking
+it up. And the camera is reopened every iteration rather than held, which is
+wasteful but sidesteps stale-frame buffering.
