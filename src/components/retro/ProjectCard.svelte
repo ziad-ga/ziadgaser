@@ -2,6 +2,7 @@
   import type { ProjectData } from '../../lib/view';
   import { label } from '../../lib/view';
   import { attachLightbox } from '../../lib/lightbox';
+  import { openReader } from '../../lib/reader';
   import MediaThumb from '../MediaThumb.svelte';
   import Icon from '../Icon.svelte';
   import { toneClasses } from './tone';
@@ -55,7 +56,7 @@
         alt={project.cover.alt}
         loading="lazy"
         decoding="async"
-        class="h-full w-full object-cover grayscale transition-all group-hover:grayscale-0 motion-reduce:transition-none"
+        class="h-full w-full object-contain grayscale transition-all group-hover:grayscale-0 motion-reduce:transition-none"
       />
     {:else}
       <div class="relative flex h-full w-full items-center justify-center overflow-hidden">
@@ -119,13 +120,25 @@
           </li>
         {/each}
       </ul>
-      <a
-        href={project.link.href}
-        class="font-mono text-label-caps inline-flex items-center gap-2 transition-colors {tone.text} hover:text-primary"
-      >
-        <span class="text-glow">{label(project.link.label, 'retro')}</span>
-        <Icon name="arrow-outward" class="size-4" />
-      </a>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        {#if project.hasDetail}
+          <button
+            type="button"
+            class="font-mono text-label-caps inline-flex cursor-pointer items-center gap-2 transition-colors {tone.text} hover:text-primary"
+            onclick={() => openReader({ id: project.id, title: project.retroTitle, view: 'retro' })}
+          >
+            <span class="text-glow">READ_LOG</span>
+            <Icon name="arrow-outward" class="size-4 rotate-45" />
+          </button>
+        {/if}
+        <a
+          href={project.link.href}
+          class="text-surface-tint font-mono text-label-caps inline-flex items-center gap-2 transition-colors hover:text-primary"
+        >
+          <span>{label(project.link.label, 'retro')}</span>
+          <Icon name="arrow-outward" class="size-4" />
+        </a>
+      </div>
     </div>
   </div>
 </article>

@@ -61,6 +61,12 @@ export interface ProjectData {
   stack: string[];
   cover?: ImageRef;
   gallery: MediaRef[];
+  /** Whether the MDX body holds anything worth opening. Gates the reader
+   *  button, so a project with no long-form notes simply doesn't offer one
+   *  rather than opening an empty dialog. The body itself is not carried here —
+   *  it reaches the client as pre-rendered HTML in a `<template>`, never as
+   *  data. See `lib/reader.ts`. */
+  hasDetail: boolean;
   link: { href: string; label: DualLabel };
 }
 

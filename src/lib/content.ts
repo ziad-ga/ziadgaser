@@ -36,6 +36,13 @@ async function loadSite(): Promise<SiteData> {
   };
 }
 
+/** The raw project entries, in the same order as `loadContent().projects`.
+ *  `ProjectBodies.astro` needs the entries themselves, not the flattened data,
+ *  because only `render()` can turn a deferred MDX body into HTML. */
+export async function loadProjectEntries() {
+  return (await getCollection('projects')).sort(byOrder);
+}
+
 export async function loadContent(): Promise<SiteContent> {
   const [site, sectionEntries, projectEntries, stackEntries, serviceEntries] = await Promise.all([
     loadSite(),
@@ -53,8 +60,9 @@ export async function loadContent(): Promise<SiteContent> {
       heading: data.heading,
       retroAside: data.retroAside,
     })),
-    projects: projectEntries.sort(byOrder).map(({ id, data }) => ({
+    projects: projectEntries.sort(byOrder).map(({ id, data, body }) => ({
       id,
+      hasDetail: (body ?? '').trim().length > 0,
       title: data.title,
       retroTitle: data.retroTitle ?? data.title.toUpperCase(),
       retroSlug: data.retroSlug,

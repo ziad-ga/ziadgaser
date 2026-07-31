@@ -37,6 +37,7 @@
 @import './ngxos.css';
 @import './transitions.css';
 @import './lightbox.css';
+@import './reader.css';
 
 @theme {
   /* --- Typography families (semantic, 3 roles) --------------------- */

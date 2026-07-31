@@ -1,0 +1,135 @@
+---
+order: 1
+title: Duetwo
+retroTitle: DUETWO
+retroSlug: STAGE_04_DUET
+icon: sports-esports
+status: Procedural
+tone: tertiary
+retroTone: primary
+problem: >-
+  Duet's obstacle course is hand-authored and finite. Rebuilding that feel as an
+  endless runner meant generating the course at runtime instead — every chunk
+  guaranteed passable, never visibly repeating, and steadily harder, with no
+  level designer in the loop.
+architecture: >-
+  Weighted prefab pools pick each chunk, placed against the previous chunk's
+  measured world extents so spacing stays clearable, and spawned only once the
+  previous one enters frame. One speed scalar drives fall rate, rotation,
+  difficulty mix and scoring together. The HUD is the screen border itself — a
+  line tracing the edge, its legs proportioned from real screen dimensions so a
+  point of health costs the same pixels on any aspect ratio.
+stack:
+  - Unity
+  - C#
+  - URP 2D
+  - DOTween
+cover: ../../assets/projects/duetwo/duetwo.jpg
+gallery:
+  - src: ../../assets/projects/duetwo/duetwo.jpg
+    alt: Duetwo gameplay screenshot
+  - src: ../../assets/projects/duetwo/duetwo2.jpg
+    alt: Duetwo main menu screenshot
+  - src: ../../assets/projects/duetwo/duetwo3.jpg
+    alt: Duetwo full health effect screenshot
+link:
+  href: https://github.com/ziad-ga/Duetwo
+  label:
+    professional: Inspect Repository
+    retro: DECRYPT_SOURCE
+---
+
+A solo take on _Duet_, rebuilt around procedural generation and a health system
+that changes what a mistake costs.
+
+## Generating an endless course
+
+Obstacles come from two weighted pools, normal and hard. Each prefab is repeated
+in its pool according to a weight table, so selection probability is data rather
+than branching logic — a horizontal bar appears seven times as often as a
+vertical one.
+
+The hard pool's share is not fixed. It scales as `baseHardChance × speed²`, so
+difficulty arrives as a curve rather than at scripted thresholds, and the mix
+keeps shifting for as long as a run lasts.
+
+Placement is the part that guarantees fairness. Each chunk is positioned from the
+previous chunk's actual world position and half-height plus the larger of the two
+prefabs' padding values, so the vertical gap is derived from real geometry
+instead of a tuned constant. Generation is driven by visibility: the next chunk
+is requested the frame the current one first becomes visible, which keeps the
+spawn rate correct at any speed without a timer to retune. Chunks despawn once
+they pass below the camera.
+
+Variation is decoupled from generation. Separate height, width and position
+components each pick from an authored set of values on `Awake`, so five prefabs
+cover a much wider space of arrangements than five fixed layouts would.
+
+## One scalar for difficulty
+
+Rather than independent difficulty knobs, everything reads from a single clamped
+`GameSpeed`: obstacle fall rate, ball rotation speed, rotating-obstacle angular
+velocity, hard-chunk probability, and the score rate — which is exponential in
+speed, so late-run seconds are worth far more than early ones. It rises on an
+interval, quickly up to a soft cap and slowly past it, up to a hard ceiling.
+
+## Departing from the source
+
+Duet ends a run on contact. Here a hit costs 45 HP against a pool that starts at
+40 and regenerates 5/second, so survival depends on how recently you were last
+hit. If HP remains, the run continues: obstacles are pushed off the top of the
+screen, the balls spin back to their starting angle, and play resumes with a
+speed penalty. Holding full HP pays a standing speed bonus, which turns the
+health bar into a risk dial rather than a life counter.
+
+## The HUD is the screen border
+
+There is no health bar. Health is drawn as a single `LineRenderer` that traces the
+edge of the screen: it fills rightward along the bottom, turns up the right side,
+then runs back across the top, so a full pool is a complete gradient loop framing
+the play area and a near-empty one is a stub in the bottom corner.
+
+The mapping is what makes it hold together. Rather than splitting HP into three
+fixed thirds, each leg's share is computed from the screen's real dimensions —
+the bottom gets `width/2 ÷ (width + height)`, the side gets
+`height ÷ (width + height)` — so a point of health is the same number of pixels
+travelled whichever leg it lands on, on any aspect ratio. Those boundaries are
+recomputed every frame against the current camera bounds, so rotating the device
+or resizing the window re-fits the whole thing without a reload.
+
+The result is a HUD that reports continuously while occupying no space inside the
+playfield, in a game where the playfield is the entire screen and any panel would
+have been an obstacle.
+
+## Full health as spectacle
+
+Crossing 100 HP is the game's one flourish, and it fires on five channels at
+once: a full-screen radial pulse (polar coordinates through a modulo for
+concentric rings, wave count and speed exposed as shader properties) spikes to
+half intensity over 0.125s then eases to a low ambient throb; the music pitches
+to 1.3 and settles back to 0.95; the score readout tints violet and starts a
+slow scale pulse; every background tile begins breathing on its own randomised
+period and amplitude; and the border line completes its loop. Dropping below 100
+unwinds all of it over a second.
+
+The render feature is only active inside that window, so the extra full-screen
+pass costs nothing during ordinary play.
+
+## Presentation and platform
+
+Portrait, with touch on screen halves and arrow keys on desktop, resolved from
+`SystemInfo.deviceType`. The camera recomputes its orthographic size each frame
+against a 9:20 reference so the playable width is identical across aspect
+ratios. Rendering is URP's 2D renderer, with the pulse above injected as a custom
+blit pass. Trails, background animation, audio and inverted controls are all
+toggleable and persisted in `PlayerPrefs`; the target frame rate is matched to the
+display's refresh rate.
+
+Pausing sets `timeScale` to zero, but the presentation deliberately does not stop
+with it — every tween and coroutine that drives the interface runs on unscaled
+time, so the background keeps turning and the menus keep animating behind a frozen
+playfield. It is a small discipline applied consistently, and it is the difference
+between a paused game and a game that looks like it crashed.
+
+Third-party: DOTween for tweening, and Cyanilux's URP blit render feature to
+schedule the full-screen pass — the shader graph driving it is mine.

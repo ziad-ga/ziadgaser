@@ -1,0 +1,37 @@
+---
+// Renders every project's long-form MDX body to HTML once, into inert
+// <template> elements.
+//
+// This exists because of a mismatch: MDX bodies are `deferredRender`, so the
+// only way to turn one into HTML is to render the Astro component that
+// `render()` returns — which the Svelte retro view cannot do. Rather than ship a
+// markdown parser to the client so the retro view could render the raw source
+// itself, the bodies are rendered here at build time and both views clone from
+// the result. `src/lib/reader.ts` is the consumer.
+//
+// Mounted once at the document level, deliberately outside both view subtrees:
+// the professional tree is only ever hidden (never unmounted) and the retro tree
+// comes and goes, so anything parked inside either one would be affected by that
+// churn. `<template>` content is inert — not rendered, not focusable, no images
+// fetched — so it costs nothing until cloned.
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  entries: CollectionEntry<'projects'>[];
+}
+
+const { entries } = Astro.props;
+
+const bodies = await Promise.all(
+  entries.map(async (entry) => ({ id: entry.id, Content: (await render(entry)).Content }))
+);
+---
+
+{
+  bodies.map(({ id, Content }) => (
+    <template data-project-body={id}>
+      <Content />
+    </template>
+  ))
+}

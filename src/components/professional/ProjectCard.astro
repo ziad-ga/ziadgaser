@@ -23,7 +23,24 @@ const hidden = project.gallery.length - strip.length;
 <article class="glass-panel rounded-xl group flex h-full flex-col overflow-hidden">
   {
     project.cover && (
-      <div class="border-outline-variant/30 relative h-64 w-full overflow-hidden border-b">
+      <div
+        class="border-outline-variant/30 bg-surface-container-lowest relative h-64 w-full overflow-hidden border-b"
+      >
+        {/* Blurred fill behind the cover. `object-contain` guarantees nothing is
+            cropped, but a portrait shot in a landscape slot then leaves most of
+            the width bare — a 9:20 screenshot uses about a third of it. This
+            fills the rest with the image's own colours so the letterboxing reads
+            as a mat rather than as a broken layout. Same URL as the cover, so it
+            is one request, and `scale-125` keeps the blur's soft edge outside the
+            frame. */}
+        <img
+          src={project.cover.src}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          class="absolute inset-0 h-full w-full scale-125 object-cover opacity-30 blur-2xl"
+        />
         <img
           src={project.cover.src}
           width={project.cover.width}
@@ -31,7 +48,7 @@ const hidden = project.gallery.length - strip.length;
           alt={project.cover.alt}
           loading="lazy"
           decoding="async"
-          class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          class="relative h-full w-full object-contain transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
         <p
           class="bg-background/80 border-outline-variant font-mono text-label-xs absolute top-4 right-4 flex items-center gap-2 rounded-md border px-2 py-1 backdrop-blur-sm"
@@ -100,13 +117,28 @@ const hidden = project.gallery.length - strip.length;
           ))
         }
       </ul>
-      <a
-        href={project.link.href}
-        class="text-accent hover:text-accent-strong font-mono text-label-caps inline-flex items-center gap-2 transition-colors"
-      >
-        <span>{project.link.label.professional}</span>
-        <Icon name="arrow-outward" class="size-4" />
-      </a>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        {
+          project.hasDetail && (
+            <button
+              type="button"
+              class="text-accent hover:text-accent-strong font-mono text-label-caps inline-flex cursor-pointer items-center gap-2 transition-colors"
+              data-reader-open={project.id}
+              data-reader-title={project.title}
+            >
+              <span>Read more</span>
+              <Icon name="arrow-outward" class="size-4 rotate-45" />
+            </button>
+          )
+        }
+        <a
+          href={project.link.href}
+          class="text-on-surface-variant hover:text-accent font-mono text-label-caps inline-flex items-center gap-2 transition-colors"
+        >
+          <span>{project.link.label.professional}</span>
+          <Icon name="arrow-outward" class="size-4" />
+        </a>
+      </div>
     </div>
   </div>
 </article>
@@ -119,7 +151,12 @@ const hidden = project.gallery.length - strip.length;
   // into a module: this component renders once per project, so each card's
   // script tag would otherwise need its own scoped copy of the list.
   import { attachLightbox } from '../../lib/lightbox';
+  import { attachReaders } from '../../lib/reader';
   import type { MediaRef } from '../../lib/view';
+
+  // Document-wide rather than per-card: this component renders once per project,
+  // but Astro hoists and dedupes the script, so one pass wires every trigger.
+  attachReaders(document, 'professional');
 
   document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
     const raw = gallery.dataset.galleryMedia;

@@ -3,9 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProfessionalView from '../components/professional/ProfessionalView.astro';
 import NgxosRoot from '../components/ngxos/NgxosRoot.svelte';
 import ViewController from '../components/ViewController.svelte';
-import { loadContent } from '../lib/content';
+import ProjectBodies from '../components/ProjectBodies.astro';
+import { loadContent, loadProjectEntries } from '../lib/content';
 
-const content = await loadContent();
+const [content, projectEntries] = await Promise.all([loadContent(), loadProjectEntries()]);
 ---
 
 <BaseLayout
@@ -23,4 +24,12 @@ const content = await loadContent();
   -->
   <NgxosRoot client:load />
   <ViewController client:load />
+
+  <!--
+    Inert <template>s holding each project's rendered long-form body, mounted
+    here so they sit outside both view subtrees — the professional tree is only
+    hidden across a transition and the retro tree is mounted and unmounted, so
+    either would take these with it. `src/lib/reader.ts` clones from them.
+  -->
+  <ProjectBodies entries={projectEntries} />
 </BaseLayout>
