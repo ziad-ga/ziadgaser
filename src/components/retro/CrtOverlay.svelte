@@ -122,32 +122,59 @@
     const resolutionUniform = gl.getUniformLocation(program, 'u_resolution');
     const phosphorUniform = gl.getUniformLocation(program, 'u_phosphor');
 
-    // Capped at 2x: the overlay is a soft effect, so a 3x buffer costs
-    // fill rate for no visible gain.
-    const dpr = () => Math.min(window.devicePixelRatio || 1, 2);
+    // Capped at 2x, and lower still on touch devices: this is a soft overlay
+    // composited over the whole page every frame, so fill rate is the budget
+    // that matters and a phone has far less of it to spare.
+    const dpr = () =>
+      Math.min(window.devicePixelRatio || 1, window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
 
-    function resize(): void {
-      const width = Math.floor(window.innerWidth * dpr());
-      const height = Math.floor(window.innerHeight * dpr());
+    /* Reallocating a WebGL drawing buffer is expensive, so this only does it
+       when the size genuinely changed in a way that matters.
+       That guard is the whole point. Android collapses and expands the URL bar
+       as you scroll, which changes `innerHeight` on many consecutive frames;
+       resizing on each one reallocated the buffer mid-scroll and produced a
+       visible stutter. Height changes below the threshold are ignored, and the
+       buffer only ever grows, so a browser chrome animation cannot thrash it.
+       Rotation and real layout changes still get through. */
+    const HEIGHT_SLACK = 96;
 
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-        gl!.viewport(0, 0, width, height);
+    function resize(force = false): void {
+      const scale = dpr();
+      const width = Math.floor(window.innerWidth * scale);
+      const height = Math.floor(window.innerHeight * scale);
+      const widthChanged = canvas.width !== width;
+      const heightGrew = height > canvas.height;
+      const heightShrankALot = canvas.height - height > HEIGHT_SLACK;
+
+      if (!force && !widthChanged && !heightGrew && !heightShrankALot) {
+        return;
       }
+
+      canvas.width = width;
+      // Grow-only within the slack window: a buffer slightly taller than the
+      // visible area costs nothing, since the extra rows land off-screen.
+      canvas.height = heightShrankALot ? height : Math.max(height, canvas.height);
+      gl!.viewport(0, 0, canvas.width, canvas.height);
+
+      /* Both uniforms are set here rather than per frame, which is safe because
+         uniform values live in the program's state until something overwrites
+         them. `phosphorColor` in particular calls `getComputedStyle`, and doing
+         that sixty times a second forces a style recalculation per frame — real
+         main-thread cost on a phone for a value that only a resize can change. */
+      gl!.uniform2f(resolutionUniform, canvas.width, canvas.height);
+      gl!.uniform3fv(phosphorUniform, phosphorColor());
     }
 
     function draw(elapsed: number): void {
       gl!.uniform1f(timeUniform, elapsed * 0.001);
-      gl!.uniform2f(resolutionUniform, canvas.width, canvas.height);
-      gl!.uniform3fv(phosphorUniform, phosphorColor());
       gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
     }
 
     let frame = 0;
 
+    // Deliberately no `resize()` here. Everything the draw call needs is set
+    // by the resize path instead, so a frame is one uniform write and one draw.
     function loop(elapsed: number): void {
-      resize();
       draw(elapsed);
       frame = requestAnimationFrame(loop);
     }
@@ -162,7 +189,7 @@
     // Reduced motion keeps the phosphor grid and vignette but drops the
     // sweep — one static frame rather than a loop nobody asked for.
     function renderStaticFrame(): void {
-      resize();
+      resize(true);
       draw(0);
     }
 
@@ -183,23 +210,40 @@
       }
     }
 
+    /* Debounced so a URL-bar animation or a soft keyboard opening produces one
+       reallocation at the end rather than one per frame while it moves. The
+       running loop keeps drawing at the old buffer size in the meantime, which
+       is imperceptible for an effect this soft. */
+    let resizeTimer = 0;
+
     function handleResize(): void {
-      if (!frame) {
-        renderStaticFrame();
-      }
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resize();
+
+        if (!frame) {
+          draw(0);
+        }
+      }, 150);
     }
 
     document.addEventListener('visibilitychange', syncActivity);
     reduceMotion.addEventListener('change', syncActivity);
     window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
 
+    // Size the buffer once before the first frame, since the loop no longer
+    // does it.
+    resize(true);
     syncActivity();
 
     return () => {
       stop();
+      window.clearTimeout(resizeTimer);
       document.removeEventListener('visibilitychange', syncActivity);
       reduceMotion.removeEventListener('change', syncActivity);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   });
