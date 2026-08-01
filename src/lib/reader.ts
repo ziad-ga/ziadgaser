@@ -16,6 +16,7 @@
 // outside both view subtrees (see components/ProjectBodies.astro). This module
 // only clones from there. No parser, no duplicated copy, and the markdown is
 // processed by the same pipeline that renders everything else.
+import { isExternal } from './view';
 import type { View } from './view';
 
 interface OpenOptions {
@@ -92,6 +93,18 @@ export function openReader({ id, title, view }: OpenOptions): void {
 
   heading.textContent = title;
   body.replaceChildren(template.content.cloneNode(true));
+
+  // Markdown cannot express a link target, so external links arrive bare and
+  // would navigate the reader away from the site — losing the dialog, the
+  // scroll position and the view they were in. Retargeted here rather than in
+  // the MDX so authors never have to think about it.
+  body.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((link) => {
+    if (isExternal(link.getAttribute('href') ?? '')) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+  });
+
   // Reopening after scrolling down should not resume mid-article.
   body.scrollTop = 0;
 

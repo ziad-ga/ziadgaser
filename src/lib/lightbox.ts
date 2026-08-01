@@ -79,6 +79,12 @@ function render(): void {
   } else {
     const image = document.createElement('img');
     image.src = item.src;
+    if (item.srcset) {
+      image.srcset = item.srcset;
+      // The viewer is viewport-sized, so unlike the card and thumb slots this
+      // genuinely wants the largest variant.
+      image.sizes = '100vw';
+    }
     image.width = item.width;
     image.height = item.height;
     image.alt = item.alt;

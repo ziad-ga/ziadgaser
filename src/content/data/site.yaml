@@ -15,7 +15,7 @@ main:
         retro: TECH_TREE
     - href: '#services'
       label:
-        professional: Proposition
+        professional: What I do
         retro: PASSIVE_ABILITIES
     - href: '#about'
       label:
@@ -23,17 +23,15 @@ main:
         retro: SYSTEM_LOGS
 
   cta:
-    professional: Consultation
+    professional: Let's Build Something
     retro: CO-OP
 
   hero:
-    availability: Available for Technical Leadership
-    headlineLead: Senior Software Engineering
-    headlineAccent: Leadership & Architecture.
+    availability: Open to interesting problems
+    headlineLead: Engineer, game developer,
+    headlineAccent: always building something.
     body: >-
-      Engineering scalable backends, complex 3D interactive experiences, and
-      robust web applications for high-growth startups requiring decisive
-      technical leadership.
+      I build software that ships: mobile apps, web platforms, real-time 3D. I also make games, which is where most of this started.
     primaryAction:
       professional: Explore Projects
       retro: START MISSION
@@ -47,29 +45,33 @@ main:
     retroPath: 'C:\ZIADGASER\LOGS\SYSTEM_LOGS.TXT'
     paragraphs:
       - >-
-        My professional trajectory has been defined by a transition from a
-        dedicated individual contributor crafting complex features to
-        engineering leadership. I've focused on guiding teams, making
-        high-stakes architectural decisions, and ensuring the scalable
-        delivery of software products.
+        Games came first. I wanted to make the things I was playing, which
+        meant learning to program — and that turned into work that keeps
+        widening: mobile apps, web platforms, machine learning, a robot arm,
+        3D indoor navigation.
       - >-
-        Driven by a commitment to long-term technical mastery, my future
-        ambitions include pursuing a Computer Science Master's degree to
-        deepen my theoretical foundations and apply advanced concepts to
-        practical engineering challenges.
+        Looking at my own projects, I notice I keep ending up on the whole
+        problem rather than one layer of it. I wired the arm and trained the
+        model that told it what to pick up. I build the map editor and then
+        use it to build the maps. It isn't a strategy — the interesting part
+        is usually the seam between two things nobody owns.
+      - >-
+        The next thing on that list is a Master's in Computer Science. Most of
+        what I know came from building things, and I would rather have the
+        theory underneath that than keep deriving it as I go.
     aside: >-
       Outside of the digital void, you can find me exploring the physical
-      world through outdoor photography or immersed in the complex rhythms
+      world through outdoor photography,reading a book, or immersed in the complex rhythms
       of metal music.
 
   contact:
-    headline: Ready to Architect the Future?
-    availability: Currently accepting new leadership roles for Q4.
+    headline: Got something you want built?
+    availability: No pitch needed — a rough idea is enough to start.
     # Drives the mailto: on the primary contact button in both views.
     email: ziadgaseralgendi@gmail.com
     action:
       professional: Establish Connection
-      retro: PING_ARCHITECT
+      retro: SEND_TRANSMISSION
     socials:
       # `href` values starting with http are treated as external (new tab,
       # rel="me noopener"); anything else is a same-origin link.

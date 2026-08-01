@@ -1,0 +1,83 @@
+---
+order: 6
+title: A Fragment of Time
+retroTitle: A FRAGMENT OF TIME
+retroSlug: STAGE_06_TIME
+icon: hourglass-top
+status: Roguelike
+tone: secondary
+retroTone: secondary
+problem: >-
+  Time manipulation is usually a cutscene or a rewind button. Here it is the verb
+  you play with — the thing you spend, plan around and can break. Making that
+  legible on a hex grid, turn by turn, is the whole design problem.
+architecture: >-
+  A step-based strategy roguelike in Unity on a custom hexagonal tile system,
+  where each action advances the world one step and time itself is the resource
+  being manipulated. Pixel art iterated live through an Aseprite hot-reload
+  pipeline.
+stack:
+  - Unity
+  - C#
+  - Aseprite
+link:
+  href: https://ft.nourgaser.com
+  label:
+    professional: Play the Demo
+    retro: RUN_DEMO
+cover: ../../assets/projects/fot/fot.png
+gallery:
+  - src: ../../assets/projects/fot/fot.png
+    alt: A Fragment of Time demo
+  - src: ../../assets/projects/fot/fot2.png
+    alt: A Fragment of Time demo
+  - video: /media/fot_aseprite.mp4
+    poster: ../../assets/projects/fot/fot3.png
+    alt: A Fragment of Time demo
+  - video: /media/fot_moving.mp4
+    poster: ../../assets/projects/fot/fot4.png
+    alt: A Fragment of Time demo
+  - video: /media/fot_tiles.mp4
+    poster: ../../assets/projects/fot/fot5.png
+    alt: A Fragment of Time demo
+  - video: /media/fot_wip.mp4
+    poster: ../../assets/projects/fot/fot6.png
+    alt: A Fragment of Time demo
+---
+
+A pixel art step-based strategy roguelike on a hexagonal grid: manipulate time to
+defeat enemies and solve puzzles — but spacetime is fragile. A collaborative build
+with [Nour Gaser](https://nourgaser.com/portfolio/a-fragment-of-time/).
+
+[Play the demo](https://ft.nourgaser.com) ·
+[Source](https://github.com/nourgaser/AFragmentOfTime)
+
+## Time as the verb
+
+Most games that advertise time manipulation give you an undo button — a way to
+retract a mistake. This one makes time the material you act on. The world advances
+one step per action rather than in real time, so every move is a discrete tick you
+can reason about, and manipulating the sequence is the actual play rather than a
+recovery mechanic.
+
+The catch built into the premise is that spacetime is fragile: the power is not
+free, and using it carelessly is its own failure mode. That is what stops a rewind
+mechanic from trivialising a roguelike, which is the usual problem with combining
+the two.
+
+## Hexes, by hand
+
+The grid is a custom hexagonal tile system rather than an off-the-shelf one. Hex
+grids are deceptively awkward — three axes of movement, coordinates that do not
+map cleanly onto a rectangular array, and neighbour logic that has to be right
+before anything built on top of it can be trusted. Doing it directly means the
+turn and time logic sits on foundations that behave exactly as the design needs.
+
+## Iterating art at the speed of code
+
+The detail I like most is a tooling one: an Aseprite hot-reload pipeline, so
+sprites update in the running game as they are drawn. Pixel art is normally a
+save-export-reimport-rebuild loop, which is slow enough that you stop
+experimenting. Collapsing it to a live reload means the art gets iterated with the
+same tightness as the code — which is exactly the kind of unglamorous tooling
+investment that shows up in how the finished thing looks.

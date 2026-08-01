@@ -1,28 +1,33 @@
-# Placeholder data — replace with the real offering.
-- id: architecture
+# What Ziad does, rather than a menu of consulting products.
+#
+# The previous version — "Architectural Consulting", "Lead Developer",
+# "Technical Strategy & Execution" — was a freelancer's offering, which is not
+# the position this site takes: it invites collaborators, including on hobby
+# projects. These are capability areas instead, and they leave room for the game
+# work that the copy otherwise never mentions.
+- id: product-engineering
   order: 1
-  tone: secondary
-  icon: architecture
-  title: Architectural Consulting
-  body: >-
-    Expert guidance on system design, technology selection, and scalable
-    infrastructure to build robust foundations.
-
-- id: lead-developer
-  order: 2
   tone: primary
-  icon: groups
-  title: Lead Developer
+  icon: deployed-code
+  title: Product Engineering
   body: >-
-    Part-time or project-based technical leadership steering development
-    teams towards successful delivery.
+    Shipping complete products rather than features — mobile, web, and the
+    services behind them, from first commit to store listing.
 
-- id: strategy
-  order: 3
+- id: realtime-3d
+  order: 2
   tone: secondary
-  retroTone: tertiary
-  icon: account-tree
-  title: Technical Strategy & Execution
+  icon: view-in-ar
+  title: Real-Time 3D
   body: >-
-    Aligning business goals with technical realities to formulate and
-    execute effective engineering strategies.
+    Interactive 3D on the web and in engines: navigation, rendering, and the
+    authoring tools that make content for it.
+
+- id: games
+  order: 3
+  tone: tertiary
+  icon: sports-esports
+  title: Games & Design
+  body: >-
+    Designing and building games — mechanics first, with tooling so the content
+    pipeline keeps up with the ideas.

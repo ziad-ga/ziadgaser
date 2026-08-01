@@ -1,0 +1,135 @@
+---
+order: 4
+title: Safaria Travel Platform
+retroTitle: SAFARIA TRAVEL PLATFORM
+retroSlug: STAGE_04_SAFARIA
+icon: flight
+status: Production
+tone: secondary
+retroTone: secondary
+problem: >-
+  Two audiences with almost nothing in common — travellers browsing and booking
+  trips, agencies building and selling them — but one product, one API and one
+  design language. Building them as separate apps duplicates everything;
+  building them as one app serves neither well.
+architecture: >-
+  Two Flutter apps over a private shared package that carries the design system,
+  networking and domain layer, consumed through a package registry at a pinned
+  version rather than a branch. Behind them a NestJS service whose OpenAPI
+  document generates the typed Dart client both apps call, so a contract change
+  surfaces at compile time instead of in production.
+stack:
+  - Flutter
+  - Dart
+  - NestJS
+  - MongoDB
+  - Docker
+cover: ../../assets/projects/safaria/safaria.png
+gallery:
+  - src: ../../assets/projects/safaria/safaria.png
+    alt: Safaria traveller website
+  - src: ../../assets/projects/safaria/safaria2.png
+    alt: Safaria agency website
+  - src: ../../assets/projects/safaria/safaria3.webp
+    alt: Safaria traveller app
+  - src: ../../assets/projects/safaria/safaria4.webp
+    alt: Safaria traveller app
+  - src: ../../assets/projects/safaria/safaria5.webp
+    alt: Safaria agency app
+  - src: ../../assets/projects/safaria/safaria6.webp
+    alt: Safaria agency app
+link:
+  href: https://safaria.co
+  label:
+    professional: Visit Safaria
+    retro: OPEN_CHANNEL
+---
+
+A commercial travel platform: a traveller app and an agency app on iOS, Android
+and — for agencies — the web, a NestJS backend serving all of them, and a
+marketing site. Live in production and in both app stores. I am no longer on the
+project and do not maintain it.
+
+**Safaria for travellers** —
+[App Store](https://apps.apple.com/us/app/safaria-book-trips-tours/id6736648418) ·
+[Google Play](https://play.google.com/store/apps/details?id=com.safaria.traveller)
+
+**Safaria for agencies** —
+[App Store](https://apps.apple.com/us/app/safaria-travel-agencies-hub/id6736684581) ·
+[Google Play](https://play.google.com/store/apps/details?id=com.safaria.agency)
+
+I led the development team. I was the primary author on the Flutter side — the
+shared package and both apps — and I stood the backend up: the initial service,
+the schema, the container setup, the deployment pipelines and secret management,
+after which I directed it rather than wrote most of it, and the codebase has
+moved on since. The marketing site is mine too. I also owned the release process:
+the four store listings above are ones I submitted.
+
+## Two apps, one shared package
+
+The two audiences share a design system, a domain model and every piece of
+networking, but almost no screens. So the shared half lives in its own package —
+theming, localisation, the DI container, the networking layer, and the domain and
+data layers for the features both sides touch: agencies, packages, payments,
+conversations, reviews, documents, maps, notifications.
+
+The part worth pointing at is how the apps consume it. Not a path dependency, not
+a git branch — it is **published to a private package registry and pinned by
+semantic version**. That costs a release step every time the shared library
+changes, and buys the thing a monorepo makes awkward: an app can sit on a known
+version, upgrade deliberately, and be bisected against a specific one when
+something breaks. With a branch dependency every app rebuild is a moving target.
+
+## The API contract generates the client
+
+The backend documents itself with OpenAPI, and that document produces a **typed
+Dart SDK**, published as its own versioned package and consumed by the shared
+library.
+
+This is the load-bearing decision on the project. A REST client written by hand
+against a live API fails at runtime, on a user's device, as a null where a string
+was expected. Generated from the contract, the same mistake is a compile error
+before anything ships — and when the backend adds a required field, every call
+site that needs updating announces itself immediately.
+
+## One codebase, three platforms
+
+Agencies get the same Flutter codebase as an installable web app as well as iOS
+and Android — branded manifest, light and dark splash screens, service-worker
+push — deployed to its own subdomain by its own pipeline. Agency staff work at
+desks; asking them to do inventory management on a phone would have been the
+wrong call, and building a second web front end to avoid that would have meant
+maintaining the same screens twice.
+
+The traveller app stays mobile-only, because travellers do not.
+
+## Shipping it
+
+The backend deploys per environment straight from the branch name — development
+and test automatically, production behind a manual gate — with secrets pulled
+from a secret manager at deploy time and never stored in the repository or the CI
+configuration.
+
+Underneath: MongoDB through Prisma, Redis, RabbitMQ for asynchronous work, MinIO
+for object storage, Socket.IO for chat, Firebase for push, and headless Chrome
+rendering booking vouchers to PDF. On the mobile side, Sentry for crash reporting
+and over-the-air Dart code push, so a fix can reach users without waiting on
+review.
+
+Getting four listings through App Store and Play review — signing, entitlements,
+privacy declarations, staged rollouts and the rejections that come with a booking
+app handling payments — is its own body of work, and one I owned rather than
+handed off. It is the part of shipping that no amount of clean architecture makes
+go away.
+
+## What that adds up to
+
+Roughly 110,000 lines of Dart across the three Flutter repositories, a backend of
+around thirty modules, and about two years of continuous work with a team — the
+longest-running thing I have built, and the only one on this page where the cost
+of a bad architectural decision was paid by real customers rather than by me.
+
+It is still running, and it is no longer mine. Which is the real test of the
+decisions above: the version pinning, the generated client, the environment
+split — those were bets that the next person would be able to work in it without
+me there to explain it.

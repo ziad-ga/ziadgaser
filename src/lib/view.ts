@@ -27,7 +27,14 @@ export function label(value: DualLabel, view: View): string {
 
 /** Serializable subset of Astro's ImageMetadata — enough for an <img>. */
 export interface ImageRef {
+  /** Smallest generated variant — the fallback for anything ignoring srcset. */
   src: string;
+  /** Width-descriptor candidate list. Absent for SVG, which is not rasterised.
+   *  Every consumer pairing this with `sizes` is what keeps a card-sized slot
+   *  from downloading a lightbox-sized file. */
+  srcset?: string;
+  /** Intrinsic dimensions, not the fallback's — they exist so the browser can
+   *  reserve the right aspect ratio before a variant arrives. */
   width: number;
   height: number;
   alt: string;
@@ -67,7 +74,10 @@ export interface ProjectData {
    *  it reaches the client as pre-rendered HTML in a `<template>`, never as
    *  data. See `lib/reader.ts`. */
   hasDetail: boolean;
-  link: { href: string; label: DualLabel };
+  /** Absent when there is nowhere public to send a visitor — a private
+   *  repository with nothing deployed. Both cards omit the link entirely
+   *  rather than rendering a dead one. */
+  link?: { href: string; label: DualLabel };
 }
 
 export interface SectionData {
@@ -102,6 +112,7 @@ export interface NavItem {
  *  `ImageRef`, where the alt text is content and therefore required. */
 export interface DecorativeImage {
   src: string;
+  srcset?: string;
   width: number;
   height: number;
 }

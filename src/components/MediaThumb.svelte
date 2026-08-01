@@ -37,6 +37,8 @@
   {:else}
     <img
       src={item.src}
+      srcset={item.srcset}
+      sizes="(min-width: 1024px) 11vw, (min-width: 768px) 17vw, 33vw"
       width={item.width}
       height={item.height}
       alt=""

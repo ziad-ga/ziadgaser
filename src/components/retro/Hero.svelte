@@ -35,7 +35,7 @@
     </p>
 
     <h1
-      class="text-primary-fixed font-display text-display-md md:text-display-lg text-glow mb-6 uppercase"
+      class="text-primary-fixed font-display text-display-md md:text-display-lg text-glow mb-6 text-balance uppercase"
     >
       {hero.headlineLead}
       <br class="hidden md:block" />

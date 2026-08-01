@@ -75,10 +75,15 @@ const projects = defineCollection({
             })
         )
         .optional(),
-      link: z.object({
-        href: z.string(),
-        label: dualLabel,
-      }),
+      /** Optional: not every project has somewhere to send a visitor. A private
+       *  repository with nothing deployed yet has no honest destination, and a
+       *  card with a link to `#` is worse than a card with no link at all. */
+      link: z
+        .object({
+          href: z.string(),
+          label: dualLabel,
+        })
+        .optional(),
     }),
 });
 

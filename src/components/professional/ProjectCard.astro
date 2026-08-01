@@ -33,6 +33,8 @@ const hidden = project.gallery.length - strip.length;
             as a mat rather than as a broken layout. Same URL as the cover, so it
             is one request, and `scale-125` keeps the blur's soft edge outside the
             frame. */}
+        {/* No srcset on the blurred fill: it is blurred past recognition, so
+            the smallest variant is indistinguishable from the largest. */}
         <img
           src={project.cover.src}
           alt=""
@@ -43,6 +45,8 @@ const hidden = project.gallery.length - strip.length;
         />
         <img
           src={project.cover.src}
+          srcset={project.cover.srcset}
+          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
           width={project.cover.width}
           height={project.cover.height}
           alt={project.cover.alt}
@@ -131,13 +135,17 @@ const hidden = project.gallery.length - strip.length;
             </button>
           )
         }
-        <a
-          href={project.link.href}
-          class="text-on-surface-variant hover:text-accent font-mono text-label-caps inline-flex items-center gap-2 transition-colors"
-        >
-          <span>{project.link.label.professional}</span>
-          <Icon name="arrow-outward" class="size-4" />
-        </a>
+        {
+          project.link && (
+            <a
+              href={project.link.href}
+              class="text-on-surface-variant hover:text-accent font-mono text-label-caps inline-flex items-center gap-2 transition-colors"
+            >
+              <span>{project.link.label.professional}</span>
+              <Icon name="arrow-outward" class="size-4" />
+            </a>
+          )
+        }
       </div>
     </div>
   </div>

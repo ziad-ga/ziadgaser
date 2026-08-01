@@ -51,12 +51,14 @@
            carries the same "inactive monitor" idea on its own. -->
       <img
         src={project.cover.src}
+        srcset={project.cover.srcset}
+        sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
         width={project.cover.width}
         height={project.cover.height}
         alt={project.cover.alt}
         loading="lazy"
         decoding="async"
-        class="h-full w-full object-contain grayscale transition-all group-hover:grayscale-0 motion-reduce:transition-none"
+        class="monitor-dim h-full w-full object-contain"
       />
     {:else}
       <div class="relative flex h-full w-full items-center justify-center overflow-hidden">
@@ -84,7 +86,7 @@
               {item}
               index={i}
               hiddenCount={i === strip.length - 1 ? hidden : 0}
-              class="grayscale transition-all hover:grayscale-0 motion-reduce:transition-none"
+              class="monitor-dim"
             />
           </li>
         {/each}
@@ -131,13 +133,15 @@
             <Icon name="arrow-outward" class="size-4 rotate-45" />
           </button>
         {/if}
-        <a
-          href={project.link.href}
-          class="text-surface-tint font-mono text-label-caps inline-flex items-center gap-2 transition-colors hover:text-primary"
-        >
-          <span>{label(project.link.label, 'retro')}</span>
-          <Icon name="arrow-outward" class="size-4" />
-        </a>
+        {#if project.link}
+          <a
+            href={project.link.href}
+            class="text-surface-tint font-mono text-label-caps inline-flex items-center gap-2 transition-colors hover:text-primary"
+          >
+            <span>{label(project.link.label, 'retro')}</span>
+            <Icon name="arrow-outward" class="size-4" />
+          </a>
+        {/if}
       </div>
     </div>
   </div>

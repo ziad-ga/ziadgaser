@@ -18,7 +18,9 @@ const { section, stack } = Astro.props;
 >
   <SectionHeader section={section} />
 
-  <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+  {/* Three-up, not four: there are six groups, so a 4-column grid leaves two
+      orphans on a second row. Three columns gives two complete rows. */}
+  <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
     {
       /* Bullets stay a single accent across all groups here — unlike the
          retro view, which colour-codes each group. Uniform reads as one

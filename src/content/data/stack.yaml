@@ -1,4 +1,13 @@
-# Placeholder data — replace the items with the real stack.
+# Grounded in the projects: every entry below appears in at least one card,
+# except Next.js and AWS, which Ziad works with outside the listed set.
+#
+# Deliberately excludes project-level libraries — DOTween, URP, Aseprite,
+# Roboflow, Spectral — which are named on the cards that use them. An arsenal
+# claiming every dependency reads as padding; these are the things worth being
+# asked about in an interview.
+#
+# Six groups, rendered three-up on wide screens (see Arsenal.astro / .svelte).
+
 - id: frontend
   order: 1
   tone: primary
@@ -6,28 +15,57 @@
     professional: Frontend & Mobile
     retro: FRONTEND_MOBILE
   items:
+    - TypeScript
     - React
     - Next.js
-    - NuxtJS
+    - Astro
+    - Svelte
     - Flutter
-    - TypeScript
+    - Dart
     - Tailwind CSS
 
 - id: backend
   order: 2
-  tone: primary
+  tone: secondary
   label:
-    professional: Backend & APIs
-    retro: BACKEND_APIS
+    professional: Backend & Data
+    retro: BACKEND_DATA
   items:
     - NestJS
     - Prisma ORM
-    - GraphQL
     - PostgreSQL
+    - MongoDB
+    - Flask
+    - Bun
+
+- id: graphics
+  order: 3
+  tone: tertiary
+  label:
+    professional: Games, 3D & Graphics
+    retro: GAMES_3D
+  items:
+    - Unity
+    - C#
+    - Three.js
+    - WebGL
+
+- id: ml
+  order: 4
+  tone: error
+  label:
+    professional: ML, Vision & Embedded
+    retro: ML_VISION
+  items:
+    - Python
+    - TensorFlow
+    - Keras
+    - OpenCV
+    - Arduino
 
 - id: infrastructure
-  order: 3
-  tone: secondary
+  order: 5
+  tone: primary
   label:
     professional: Infrastructure & DevOps
     retro: INFRA_DEVOPS
@@ -35,14 +73,16 @@
     - Docker
     - Nginx
     - AWS
-    - Kubernetes
     - CI/CD Pipelines
 
-- id: specialized
-  order: 4
-  tone: tertiary
+- id: apis
+  order: 6
+  tone: secondary
   label:
-    professional: Specialized Libraries
-    retro: SPECIALIZED
+    professional: APIs & Messaging
+    retro: APIS_MESSAGING
   items:
-    - Three.js
+    - OpenAPI
+    - REST
+    - WebSockets
+    - Redis

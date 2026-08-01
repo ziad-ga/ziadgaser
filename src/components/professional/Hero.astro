@@ -52,6 +52,8 @@ const { hero } = site;
       hero.figure && (
         <img
           src={hero.figure.src}
+          srcset={hero.figure.srcset}
+          sizes="(min-width: 1280px) 25vw, 0px"
           width={hero.figure.width}
           height={hero.figure.height}
           alt=""
@@ -71,7 +73,11 @@ const { hero } = site;
       </span>
     </p>
 
-    <h1 class="text-on-surface text-display-md md:text-display-lg font-display mb-6">
+    {/* `text-balance` guards against a future headline orphaning a short last
+        word. Note it does NOT rebalance across the forced break below —
+        Chromium leaves a br-split block alone — so copy that overflows its half
+        still has to be shortened rather than relying on this. */}
+    <h1 class="text-on-surface text-display-md md:text-display-lg font-display mb-6 text-balance">
       {hero.headlineLead}
       <br class="hidden md:block" />
       <span class="from-primary to-secondary bg-gradient-to-r bg-clip-text text-transparent">

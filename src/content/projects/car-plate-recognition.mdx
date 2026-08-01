@@ -1,0 +1,113 @@
+---
+order: 11
+title: Egyptian Car Plate Recognition
+retroTitle: EGYPTIAN CAR PLATE RECOGNITION
+retroSlug: STAGE_11_PLATE
+icon: directions-car
+status: Computer Vision
+tone: tertiary
+retroTone: tertiary
+problem: >-
+  Reading Egyptian number plates, which are set in Arabic letters and
+  Arabic-Indic digits rather than Latin characters. No off-the-shelf dataset
+  existed, and the alphabet turned out to be a harder problem than the model —
+  the same digit has two Unicode code points that render identically.
+architecture: >-
+  A convolutional trunk over a 128x64 grayscale crop, splitting into seven
+  parallel softmax heads — one per character position, with a blank class for
+  plates shorter than seven. Fixed-width classification rather than sequence
+  decoding, which suits a format whose length is bounded and whose characters
+  never touch.
+stack:
+  - TensorFlow
+  - Keras
+  - OpenCV
+  - Python
+cover: ../../assets/projects/carplates/carplate.webp
+gallery:
+  - src: ../../assets/projects/carplates/carplate.webp
+    alt: Egyptian car plate
+link:
+  href: https://github.com/ziad-ga/Car-Plates-Detection
+  label:
+    professional: Inspect Repository
+    retro: DECRYPT_SOURCE
+---
+
+A solo project: read the characters off an Egyptian number plate, where the
+characters are Arabic. Notebooks only — the model was the point, and there is no
+interface around it.
+
+## Reading, not finding
+
+Worth being precise, because the repository name overstates it. The model takes a
+photo already cropped to the plate and returns its characters. It does not locate
+a plate within a wider scene, so it is recognition rather than detection —
+the second half of what a full pipeline would do.
+
+## Seven heads instead of a sequence decoder
+
+The obvious approach to reading characters off an image is CTC, which handles
+variable-length output and characters that run together. This does something
+simpler: the trunk is four convolutional blocks widening 64 → 64 → 128 → 512,
+each with pooling and dropout, feeding a 1024-unit dense layer that then splits
+into **seven independent softmax heads**, one per character slot.
+
+Labels are padded to seven with a `+` that is a real class the model can predict,
+so a six-character plate is trained to output blank in the last slot. Loss is
+sparse categorical cross-entropy summed across the heads.
+
+That is a legitimate trade rather than a shortcut. Egyptian plates have a bounded
+length and well-separated, embossed characters, so the alignment problem CTC
+exists to solve does not really arise — and a fixed-width head is far easier to
+train, debug and read the output of. What it gives up is generalising to any
+other plate format.
+
+## The alphabet was the actual problem
+
+The interesting work is in the character map, not the network.
+
+Arabic-Indic digits exist twice in Unicode: the Arabic block (`١` U+0661) and the
+Extended Arabic-Indic block used for Persian (`۱` U+06F1). For 1, 2, 3, 7, 8 and 9
+the two render **identically**, so an annotator cannot tell which they typed and
+the dataset ended up containing both. Left alone, the model would have been
+trying to learn two separate classes for one glyph. They are folded onto the same
+class — and only those six, because 4, 5 and 6 look genuinely different between
+the blocks, so no one confused them.
+
+The same fold applies to the orthographic pairs that vary by hand: alef with and
+without hamza (`أ`/`ا`), and ya against alef maqsura (`ي`/`ى`). Twenty-nine
+classes plus a blank, which is fewer than the raw character count in the labels
+and deliberately so.
+
+## The data
+
+There was no dataset, so it is roughly 2,700 plate photographs collected and
+labelled by hand, published on Kaggle alongside the code. Preprocessing is
+grayscale and a resize to 128×64. Training set is expanded roughly eightfold with
+rotation, shear, small translations and zoom — the kind of variation a phone
+camera introduces anyway.
+
+Training stops on a custom callback: it averages validation accuracy across the
+seven heads after every epoch and halts once that clears 95%, which it does
+inside a few epochs.
+
+## What I would change
+
+Three things, none of which the 95% figure makes obvious.
+
+**That number is per character, not per plate.** Seven heads at ~95% each is a
+much weaker claim than 95% of plates read correctly — if the errors were
+independent it would be about 70% of plates, and the honest metric for this task
+is exact-match on the whole string.
+
+**The split happens after augmentation.** Augmented copies are generated first
+and the train/test split is taken over the combined pool, so variants of the same
+photograph can land on both sides. The validation figure is therefore optimistic;
+the split should be by source image, before any augmentation.
+
+**About 6% of the labels are thrown away.** Rows containing a character absent
+from the map are dropped, and almost all of those are Latin digits — because
+Egyptian plates print the Latin transliteration underneath the Arabic, and
+annotators sometimes transcribed that row instead. Mapping `1`–`9` onto the
+existing digit classes would recover 153 images for a few lines of code.

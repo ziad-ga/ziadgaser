@@ -147,6 +147,11 @@
 
 .reader-body code {
   font-family: var(--font-mono);
+  /* Isolate each span from its neighbours' direction. Without this, two
+     adjacent RTL code spans separated by a neutral character (`أ`/`ا`) merge
+     into a single right-to-left run and render in reverse source order — which
+     silently inverts prose that names them in order. */
+  unicode-bidi: isolate;
   /* 0.9em, not a fixed size: inline code should track the size of whatever it
      is sitting in rather than jumping between a paragraph and a heading. */
   font-size: 0.9em;

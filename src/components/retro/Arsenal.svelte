@@ -9,7 +9,9 @@
 
 <SectionHeader {section} />
 
-<div class="grid grid-cols-1 gap-6 pt-4 md:grid-cols-2 lg:grid-cols-4">
+<!-- Three-up, not four: six groups over a 4-column grid leaves two orphans on a
+     second row. Kept in step with the professional view's Arsenal. -->
+<div class="grid grid-cols-1 gap-6 pt-4 md:grid-cols-2 lg:grid-cols-3">
   {#each stack as group (group.id)}
     {@const tone = toneClasses[group.tone]}
     <div class="border-surface-container-highest bg-surface-container hard-shadow border-4 p-1">

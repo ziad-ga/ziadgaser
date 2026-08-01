@@ -1,0 +1,60 @@
+---
+order: 8
+title: Blocky Runner
+retroTitle: BLOCKY RUNNER
+retroSlug: STAGE_08_RUNNER
+icon: sports-esports
+status: Endless Runner
+tone: primary
+retroTone: primary
+problem: >-
+  An endless runner needs endless level, and hand-placing platforms one at a time
+  does not scale past the first minute of play. The interesting problem was not
+  the running — it was building the tools that make laying out track fast enough
+  to be worth doing.
+architecture: >-
+  A 3D endless runner in Unity where the level scrolls continuously past the
+  player, built alongside a set of custom Unity editor tools for authoring track —
+  placing platforms, slicing and combining them, and generating spreads.
+stack:
+  - Unity
+  - C#
+link:
+  href: https://br.nourgaser.com
+  label:
+    professional: Play the Demo
+    retro: RUN_DEMO
+cover: ../../assets/projects/blocky_runner/br.png
+gallery:
+  - src: ../../assets/projects/blocky_runner/br.png
+    alt: Blocky Runner demo
+  - video: /media/br.mp4
+    poster: ../../assets/projects/blocky_runner/br2.png
+    alt: Blocky Runner demo
+---
+
+A 3D endless runner: dodge obstacles, collect coins, and keep going as the level
+scrolls forward. A collaborative build with
+[Nour Gaser](https://nourgaser.com/portfolio/blocky-runner/).
+
+[Play the demo](https://br.nourgaser.com) ·
+[Source](https://github.com/nourgaser/BlockyRunnerNew)
+
+## The tools were the point
+
+The game is a straightforward endless runner. What it was really an exercise in is
+Unity's editor extension API — building bespoke tooling for laying out track
+rather than positioning every platform by hand in the inspector.
+
+The editor tools cover placing platforms, slicing them apart, combining them back
+together, and generating spreads of them at once. Which is the honest shape of most
+game work: the player-facing feature is a few hours, and then you spend far longer
+building the thing that lets you produce enough content for it to be a game rather
+than a tech demo.
+
+## Unfinished, deliberately listed
+
+This one was never finished, and it is here as a demo rather than a product. The
+editor tooling is what came out of it — knowing how to extend the environment you
+work in, rather than only working inside it, transfers to every project afterwards
+whether or not the game it was built for ever shipped.

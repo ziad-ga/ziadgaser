@@ -1,0 +1,95 @@
+---
+order: 2
+title: Yalla Aloha
+retroTitle: YALLA ALOHA
+retroSlug: STAGE_02_ALOHA
+icon: travel-explore
+status: In Development
+tone: primary
+retroTone: primary
+problem: >-
+  A travel platform with two web front ends over one API, where the schema
+  changes constantly because the product is still being discovered. The risk is
+  not writing the code — it is the API and the two clients drifting apart
+  quietly, and nobody noticing until a page breaks in front of a customer.
+architecture: >-
+  A NestJS service on Fastify over PostgreSQL, whose OpenAPI document is
+  generated, linted against a custom ruleset, and diffed against the previous
+  version to catch breaking changes before they merge. Both React front ends
+  generate their client from that document, and CI fails if the committed client
+  no longer matches it.
+stack:
+  - TypeScript
+  - React
+  - NestJS
+  - PostgreSQL
+  - Bun
+cover: ../../assets/projects/yalla_aloha/aloha.png
+gallery:
+  - src: ../../assets/projects/yalla_aloha/aloha.png
+    alt: Yalla Aloha customer website
+  - src: ../../assets/projects/yalla_aloha/aloha2.png
+    alt: Yalla Aloha customer website
+  - src: ../../assets/projects/yalla_aloha/aloha3.png
+    alt: Yalla Aloha customer website
+  - src: ../../assets/projects/yalla_aloha/aloha4.png
+    alt: Yalla Aloha admin website
+  - src: ../../assets/projects/yalla_aloha/aloha5.png
+    alt: Yalla Aloha admin website
+---
+
+A web-based travel platform — a customer app, an admin app for operators, and the
+API behind both. Not in production yet.
+
+I am not the primary author here; a colleague leads it and wrote most of it. My
+contribution is roughly 18,000 lines still in the codebase across the three
+repositories, and it has a particular shape worth describing.
+
+## Working vertically
+
+Almost everything I shipped on this crosses all three repositories in one go.
+Adding time-of-day and coordinates to activities meant the Prisma schema and the
+catalog module, then regenerating the API client, then the admin form to enter
+them and the customer page to display them, then the Arabic and English strings
+for both. The same is true of package-only hotels, of per-night pricing with a
+breakdown when nightly rates vary, of configurable WhatsApp notifications with
+trip-date-aware scheduling, and of the booking expiry scheduler.
+
+That is a different kind of contribution from owning a layer. It means the work
+is bounded by a feature rather than by a repository, and it only works because
+the seam between those repositories is enforced rather than trusted.
+
+## The seam is enforced, not trusted
+
+This is the part of the project I would point at, and it is the sharpest version
+of a pattern I have used before.
+
+The API's OpenAPI document is generated from the service itself, then put through
+three gates. **Spectral** lints it against a project ruleset — including a custom
+rule that every operation declares a `2xx` response schema — and the lint runs at
+`--fail-severity=hint`, so even advisory findings block. **oasdiff** compares the
+document against the previous version and fails the build on a breaking change,
+which turns "we broke a client" from a discovery into a merge conflict. The
+normalised result is then published as an artifact.
+
+Each front end regenerates its typed client from that artifact — and then runs
+`git diff --exit-code` against the committed client. If the generated output
+differs from what is in the repository, CI fails. There is no way to merge a
+front end whose idea of the API has quietly diverged from the API.
+
+Two front ends and one backend changing daily is exactly the situation where
+drift is invisible until it is expensive. Here it is a red build.
+
+## The rest of the stack
+
+Bun as the runtime and package manager, Biome instead of ESLint and Prettier, and
+Fastify throughout — both as the NestJS adapter and as the server that renders
+the React apps, so server-side rendering is a Fastify server the team owns rather
+than a framework's opinion. Auth0 for identity, i18next for Arabic and English
+across both apps, Prisma over PostgreSQL.
+
+Testing is more serious than a pre-launch product usually manages: Vitest and
+Testing Library for units, Playwright for end-to-end, Mock Service Worker so
+front-end tests run against the API contract rather than a live server, and
+**axe-core wired into Playwright** so accessibility violations fail the suite
+instead of waiting for an audit that never gets scheduled.

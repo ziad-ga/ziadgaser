@@ -1,0 +1,119 @@
+---
+order: 3
+title: ziadgaser.sh
+retroTitle: ZIADGASER.SH
+retroSlug: STAGE_03_SITE
+icon: terminal
+status: Dual-view
+tone: primary
+retroTone: tertiary
+problem: >-
+  This site is two complete visual identities over one set of content, with a
+  hidden terminal as the only door between them. The hard part is not the
+  second skin — it is that both live in the same document at the same time, so
+  every root-level assumption a page normally gets to make stops being true.
+architecture: >-
+  One Tailwind theme whose token values are overridden under a `data-view`
+  attribute, so the same utility classes re-skin at runtime. The default view is
+  static HTML with no framework on the page; the second mounts from a lazy
+  chunk on transition. Shared behaviour lives in framework-agnostic DOM modules
+  both sides call, so neither view has to adopt the other's runtime.
+stack:
+  - Astro
+  - Svelte 5
+  - Tailwind v4
+  - TypeScript
+  - Docker
+cover: ../../assets/projects/ziadgaser/ziadgaser.png
+gallery:
+  - src: ../../assets/projects/ziadgaser/ziadgaser.png
+    alt: ziadgaser.sh screenshot
+link:
+  href: https://github.com/ziad-ga/ziadgaser
+  label:
+    professional: Inspect Repository
+    retro: DECRYPT_SOURCE
+---
+
+The page you are reading. Two identities over one content source, joined by a
+terminal that most visitors will never find.
+
+## One theme, two palettes
+
+Both designs use the same token names with different values — `primary` is a
+pale blue in one and pure white in the other, body text is Inter at 16px or
+JetBrains Mono at 14px. Tailwind v4 compiles utilities down to `var(--token)`
+references, so redefining those variables inside a `[data-view='retro']` block
+re-skins every existing class at runtime. No duplicate class lists, no second
+config, and no component that knows which palette it is wearing.
+
+The cost is that `@theme` and `@utility` are only processed in the file that
+imports Tailwind, so the stylesheet has a single entry point that pulls in every
+layer. Splitting them into independently-imported files silently dropped every
+custom utility from the production build while dev kept working.
+
+## Both views share one document
+
+This is the constraint that shapes everything else. The default view is never
+unmounted — it is hidden and left in place — while the second mounts alongside
+it. So at any moment the DOM may hold two copies of the same content, and every
+assumption that a page has *one* of something breaks:
+
+- **Duplicate element ids.** Two `#portfolio` sections exist, and the browser
+  resolves an anchor to whichever comes first — which was the hidden one, so nav
+  links changed the URL and scrolled nowhere. Ids are now parked on a data
+  attribute while a tree is hidden.
+- **Section discovery.** The terminal's `ls` listed sections from both views at
+  once. It filters on real visibility now, and the rescan waits for the outgoing
+  tree to actually leave the DOM rather than firing on the state change.
+- **Root-level styling.** The scrollbar belongs to the document, not to a view,
+  so it keys off `html:has([data-view='retro'])` instead of inheriting.
+- **Full-bleed chrome.** The CRT vignette sits *below* the header and footer and
+  above the content. Placed above everything it dimmed the header's leftmost and
+  rightmost elements — the two darkest corners of a radial gradient — and the
+  chrome read as a different colour from the design.
+
+Each of those looked like a separate bug. They are all the same one.
+
+## What actually ships
+
+The default view is `.astro` with no framework on the page; the second is a
+Svelte island imported only when the transition fires. Measured against the
+production build, first load is 28 requests and about 67 KB of JavaScript —
+two small islands and the terminal's core. The second view's 36 KB chunk, its
+`content.json`, and its three fonts arrive only on transition, so a visitor who
+never opens the terminal never downloads them.
+
+That split is also why the content is fetched as JSON rather than duplicated
+into the HTML: the second view is rendered client-side, and inlining every
+string twice would have cost more than the chunk does.
+
+## The terminal is the door
+
+A small OS-flavoured terminal (ported from a friend's project with permission)
+provides the only route between views. It has a shell with history and
+tab-completion, a section registry that `ls` and `cd` operate on, and a virtual
+file registry — which is the whole trick. `ziadgaser.sh` appears in `ls` only in
+one view and `revert.sh` only in the other, so the listing doubles as a state
+indicator and there is no way to run the wrong one. `cat` prints either.
+
+Running the script triggers a kernel panic: chromatic aberration, shake, and
+horizontal tear bands that invert what is behind them. The way back is
+deliberately asymmetric — a `systemd`-style boot log rather than a second glitch,
+because glitching *into* the stable view would contradict what that view is
+supposed to represent.
+
+## Sharing behaviour without sharing a runtime
+
+The lightbox, the carousel and the long-form reader are plain DOM modules, not
+components. A static view that ships no framework and a Svelte view can both call
+a function; neither can import the other's components without pulling in its
+runtime.
+
+The reader is the sharpest case. Project bodies are MDX, which the content layer
+marks `deferredRender` — there is no stored HTML, and the render helper returns
+an Astro component the Svelte side cannot use. The options looked like shipping a
+markdown parser to the client or duplicating every article into the JSON payload.
+Neither was necessary: because both views share one document, the bodies are
+rendered to real HTML once at build time into inert `<template>` elements sitting
+outside both view trees, and either side clones from them.

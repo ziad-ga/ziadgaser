@@ -1,0 +1,66 @@
+---
+order: 1
+title: 3D Indoor Navigation & Map Editor
+retroTitle: 3D INDOOR NAVIGATION & MAP EDITOR
+retroSlug: STAGE_01_MAPS
+icon: architecture
+status: Production
+tone: tertiary
+retroTone: tertiary
+problem: >-
+  Indoor spaces have no satellite view and no street layer, so wayfinding inside
+  a large venue has to be built rather than borrowed. That means two products at
+  once: a navigable 3D map for visitors, and an authoring tool good enough that
+  producing a new venue is a day's work rather than a project.
+architecture: >-
+  A 3D map visitors navigate in the browser, and the editor used to author it.
+  Proprietary commercial software, so what follows describes the shape of the
+  work and my part in it rather than how any of it is built.
+stack:
+  - TypeScript
+  - Three.js
+  - React
+  - WebGL
+cover: ../../assets/projects/maps/maps.png
+gallery:
+  - src: ../../assets/projects/maps/maps.png
+    alt: Indoor navigation map
+  - src: ../../assets/projects/maps/maps2.png
+    alt: Map editor 3D
+---
+
+Indoor wayfinding for large venues: a 3D map visitors navigate, and the editor my
+team uses to author it. Commercial software at my current employer, in production.
+
+## My role
+
+I am the current lead developer on both the navigator and the editor, and the
+person who builds new venues — taking a floor plan and turning it into a finished,
+navigable map.
+
+The editor is the piece I have shaped most — most of it as it exists today is my
+work — and I have been the primary contributor to the product since I joined.
+
+## Turning a floor plan into a map
+
+The part of this I find most interesting is not the rendering, it is that map
+production is a craft with a deadline. A floor plan arrives as a drawing made for
+builders, not for software: inconsistent conventions, features that matter to a
+visitor left implicit, and no notion of how a person actually moves through the
+space. Getting from that to something a stranger can navigate involves a lot of
+judgement that cannot be automated away.
+
+Doing that work repeatedly is also what makes me a useful person to be building
+the editor. Every awkward step in producing a venue is one I have hit myself, so
+the tool gets shaped by the constraint of actually using it — which is a different
+and better feedback loop than gathering requirements from the people who do.
+
+## On the detail
+
+This is proprietary software belonging to my employer, so there is deliberately
+nothing here about how it works, and no link, because there is nothing public to
+link to.
+
+That limits what this page can say, and I would rather it be thin and accurate
+than detailed and indiscreet. Happy to talk about the engineering in a setting
+where that is appropriate.

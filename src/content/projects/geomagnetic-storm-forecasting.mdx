@@ -1,0 +1,131 @@
+---
+order: 9
+title: Geomagnetic Storm Forecasting
+retroTitle: GEOMAGNETIC STORM FORECASTING
+retroSlug: STAGE_09_STORM
+icon: storm
+status: Forecasting
+tone: error
+retroTone: error
+problem: >-
+  Geomagnetic storms disturb satellites, navigation and power grids, and the
+  warning available is short. Forecasting the Kp index a day ahead from solar
+  wind measurements is a noisy, heavily imbalanced sequence problem — quiet
+  hours vastly outnumber stormy ones, and the storms are the only part anyone
+  cares about getting right.
+architecture: >-
+  A stacked GRU trained on decades of hourly OMNI2 solar-wind data, reading a
+  24-hour window and emitting the next 24 hours of Kp in one shot. Which of the
+  dataset's columns it reads was itself decided by particle swarm optimisation —
+  the subject of the IEEE paper. Exported to TensorFlow Lite so inference runs
+  from a small runtime, and served behind Flask to a React front end that charts
+  the forecast alongside the conditions that produced it.
+stack:
+  - TensorFlow
+  - Python
+  - Flask
+  - React
+  - Docker
+cover: ../../assets/projects/skyflares/skyflares.png
+gallery:
+  - src: ../../assets/projects/skyflares/skyflares.png
+    alt: Skyflares counter screenshot
+  - src: ../../assets/projects/skyflares/skyflares2.png
+    alt: skyflares story screenshot
+  - src: ../../assets/projects/skyflares/skyflares3.png
+    alt: solar storms screenshot
+  - src: ../../assets/projects/skyflares/skyflares4.png
+    alt: prediction model screenshot
+  - src: ../../assets/projects/skyflares/skyflares5.png
+    alt: prediction analytics screenshot 
+link:
+  href: https://github.com/skyflares/geomagnetic-storms-forecasting-using-deep-learning-techniques
+  label:
+    professional: Inspect Repository
+    retro: DECRYPT_SOURCE
+---
+
+My bachelor's graduation project, built with a team — I worked across all of it
+rather than owning one slice. The feature-selection method behind the model was
+published as
+[Feature Selection for Geomagnetic Storm Forecasting Using Particle Swarm
+Optimisation](https://doi.org/10.1109/ACIT62805.2024.10877086) at the 25th
+International Arab Conference on Information Technology (IEEE ACIT 2024), on
+which I am first author.
+
+## What it predicts
+
+The target is the **Kp index**, the planetary measure of geomagnetic
+disturbance. The source data is OMNI2, NASA's hourly record of near-Earth solar
+wind and field conditions going back decades: field magnitude and its components,
+the variability of each, plasma ratios, flow angles and proton flux at several
+energies.
+
+Kp arrives on a 28-step scale in thirds, which is awkward for a regression head
+to aim at, so it is folded to ten integer levels. A storm is Kp ≥ 5 — the
+conventional threshold where operators start caring. The model reads a 24-hour
+window and emits the next 24 hours in one pass rather than predicting an hour and
+feeding its own output back, which keeps errors from compounding across the day.
+
+## The model that ships
+
+Two stacked GRU layers of 100 units with 0.5 dropout between them, a 32-unit
+dense layer, and a linear head with one output per forecast hour. Adam, MSE,
+twenty epochs.
+
+A detail that matters more than it looks: the features are standardised, but Kp
+is deliberately left unscaled. It is both an input and the target, so scaling it
+would have meant unscaling every prediction on the way out, and the rounding step
+that follows would then be operating on reconstructed values rather than the ones
+the network actually produced. Outputs are rounded and clipped to the valid 0–9
+range, which turns the regression into something with the same resolution as the
+index it is predicting.
+
+## Choosing the inputs, and the research around it
+
+OMNI2 carries far more columns than the fifteen the final model consumes, and
+deciding which to keep is its own search problem — one with no gradient to
+follow, since the thing being scored is a subset rather than a continuous
+parameter. That is what the paper addresses: particle swarm optimisation
+treating a candidate feature subset as a particle's position, scored by how well
+a model trained on it actually predicts.
+
+The repository carries the machinery for twelve further metaheuristics wired to
+the same interface — grey wolf, whale, Harris hawks, salp swarm, cuckoo search,
+bat, firefly, differential evolution, genetic, Jaya, sine-cosine and flower
+pollination — so alternatives could be swapped in and compared on equal terms.
+
+A second, separate line of research sits alongside it and is **not** in the
+deployed site: the **Chimp Optimization Algorithm**, driven by chaotic maps
+rather than uniform randomness, searching learning rate, batch size and epoch
+count across four model families in turn — LSTM, GRU, LSTM with an attention
+layer, and ARIMA as a classical baseline. Same family of algorithms as the
+published work, aimed at a different target: hyperparameters rather than
+features.
+
+## Serving it
+
+Inference runs through TensorFlow Lite rather than full TensorFlow. For a
+container that only ever does forward passes, the interpreter is a fraction of
+the size and starts far faster — a real difference on a student-budget host.
+
+The stack is Docker Compose: nginx in front, Gunicorn with three workers behind
+it, SQLite holding both the historical conditions and the forecasts, and
+container health checks on both services. The front end is React with Vite and
+Chart.js, plotting the forecast next to the solar-wind measurements it came from,
+with pages explaining what a geomagnetic storm actually is — the audience was
+never assumed to already know.
+
+## Where the demo stops short
+
+It is a demonstrator, and the honest limits are in the data rather than the
+model.
+
+Forecasts are precomputed and stored in a `prediction` column alongside the
+observations, then read back by a single `/data` endpoint; nothing runs the
+network on request. Refreshing daily would mean a live feed of the previous 24
+hours of OMNI2 features — including the current Kp, which the model takes as an
+input — and OMNI2 is a curated, reprocessed archive published on a lag, not a
+real-time stream. A genuinely daily forecast needs a different source for the
+recent tail, which was outside the scope of the project rather than an oversight
+in it.

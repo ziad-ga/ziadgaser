@@ -1,0 +1,112 @@
+---
+order: 7
+title: CMD Hero Fights
+retroTitle: CMD HERO FIGHTS
+retroSlug: STAGE_07_CMD
+icon: grid-on
+status: Tactics
+tone: error
+retroTone: error
+problem: >-
+  A one-versus-one tactical duel where nothing is left to chance: no dice, no
+  shuffled draw order, no hidden randomness. Both players see the same board and
+  the same options, so a loss is always a decision rather than a roll — which
+  puts all the design weight on the cost of each move.
+architecture: >-
+  A deterministic card duel on a grid, built in TypeScript. Every attack, card
+  and ability spends from one shared pool of move points, so a turn is an
+  allocation puzzle rather than a sequence of free actions, and each hero runs on
+  a different resource entirely.
+stack:
+  - TypeScript
+link:
+  href: https://cmd.nourgaser.com
+  label:
+    professional: Play the Demo
+    retro: RUN_DEMO
+cover: ../../assets/projects/cmd/cmd.webp
+gallery:
+  - src: ../../assets/projects/cmd/cmd.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd2.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd3.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd4.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd5.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd6.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd7.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd8.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd9.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd10.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd11.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd12.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd13.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd14.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd15.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd16.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd17.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd18.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd19.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd20.webp
+    alt: CMD Hero Fights demo
+  - src: ../../assets/projects/cmd/cmd21.webp
+    alt: CMD Hero Fights demo
+---
+
+The tactical-combat skeleton of *XCOM*, wearing the stat system of *League of
+Legends*, dealt out as a *Hearthstone*-style card game. A collaborative build
+with [Nour Gaser](https://nourgaser.com/portfolio/cmd-hero-fights/).
+
+[Play the demo](https://cmd.nourgaser.com) ·
+[Source](https://github.com/nourgaser/cmd-hero-fights-demo)
+
+## Determinism as a design constraint
+
+There is no randomness anywhere. No dice rolls, no shuffled deck order, no
+percentage-to-hit. Both players are looking at complete information, which means
+every loss traces back to a decision instead of a roll — and it means the game
+cannot lean on variance to create tension.
+
+That removes the usual escape hatch. A card game with randomness can make a
+mediocre turn feel exciting; this one has to make the *choice* interesting, which
+is a much harder standard and the reason the design has been iterated on for
+years rather than shipped quickly.
+
+## One budget for everything
+
+The mechanic that carries it is a single shared pool of move points. Moving
+across the grid spends from it. Playing a card spends from it. Using an ability
+spends from it. Attacking spends from it.
+
+So a turn is not a sequence of things you are allowed to do, it is an allocation
+problem: closing distance costs the same currency as the attack you close in
+order to make. Positioning stops being free, and the grid becomes part of the
+economy rather than a backdrop for it.
+
+## Heroes that run on different fuel
+
+Rather than giving every hero the same resources with different numbers, each one
+runs on a different engine — move points, HP spent as fuel, gold, Heat, mana.
+Picking a hero is picking which economy you want to play, not which stat line you
+prefer, and it means two heroes on the same board are effectively playing two
+different games at each other.
+
+The current build is a v0.1 demo of a design that has been in progress for over
+five years.
