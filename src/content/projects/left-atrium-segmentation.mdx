@@ -1,0 +1,107 @@
+---
+order: 12
+title: Left Atrium Segmentation
+retroTitle: LEFT ATRIUM SEGMENTATION
+retroSlug: STAGE_12_ATRIUM
+icon: cardiology
+status: Medical Imaging
+tone: secondary
+retroTone: secondary
+problem: >-
+  Outlining the left atrium in cardiac MRI, from a public dataset of twenty
+  labelled volumes. Medical annotation is expensive, so the interesting
+  constraint is not the architecture — it is getting a network to generalise
+  from a training set that small without simply memorising it.
+architecture: >-
+  A 2D U-Net over 320x320 slices, fed by a generator that samples ten random
+  slices from each volume per epoch and augments them on the way through. The
+  result is wrapped in a small desktop application that reads a scan, segments
+  it slice by slice, and writes the mask back out as a volume.
+stack:
+  - Python
+  - TensorFlow
+  - Keras
+  - OpenCV
+  - NiBabel
+cover: ../../assets/projects/left_atrium/left_atrium.png
+gallery:
+  - src: ../../assets/projects/left_atrium/left_atrium.png
+    alt: Left atrium segmentation
+link:
+  href: https://github.com/ziad-ga/left-atrium-segmentation
+  label:
+    professional: Inspect Repository
+    retro: DECRYPT_SOURCE
+---
+
+A solo project: segment the left atrium in cardiac MRI, then package it so
+someone could actually run it. Trained on the Medical Segmentation Decathlon's
+heart task — MRI volumes from King's College London, with exactly twenty labelled
+examples.
+
+## Twenty volumes
+
+That number is the whole problem. Twenty labelled 3D scans is nothing by the
+standards of deep learning, and the reason is straightforward: every voxel of
+ground truth was outlined by someone qualified to recognise a left atrium.
+
+Splitting 80/20 leaves sixteen volumes to train on. So the design question is not
+which architecture to pick, it is how to get enough distinct training examples out
+of sixteen scans.
+
+## Slices as the unit of training
+
+The volumes are 3D, but the network is 2D — each scan is a stack of around a
+hundred cross-sections, and a stack of a hundred images is a far better deal than
+one volume.
+
+The generator is where the leverage is. Rather than flattening everything into a
+fixed pile of slices once, it samples **ten slices at random from each volume on
+every pass**, reshuffling the volume order each epoch. Over a hundred epochs the
+network sees a continuously varying subset rather than the same slices repeatedly,
+which does a lot of the work that a bigger dataset would otherwise have to do.
+
+## Augmentation that respects labels
+
+Each volume is blurred slightly, then randomly flipped horizontally, rotated
+within ±10°, and cropped — image and mask together, so they stay aligned.
+
+One detail there is easy to get wrong and matters more than it looks: the rotation
+resamples the image with linear interpolation, but the mask with **nearest
+neighbour**. A mask is a label map, not a picture. Interpolating it would invent
+in-between values that correspond to no class at all, quietly blurring the
+boundary the network is being asked to learn.
+
+Training is Adam at 1e-3 with binary cross-entropy as the loss and Dice as the
+reported metric, checkpointing the best epoch by validation loss.
+
+## Making it usable
+
+The part I am most pleased with is that this does not stop at a notebook. There is
+a small desktop application — a file picker, a **Predict** button, and arrows to
+step through the result — bundled with PyInstaller so it runs without a Python
+environment.
+
+It loads a NIfTI scan, runs the network over every slice, thresholds at 0.5,
+resizes each mask back to the scan's original in-plane dimensions, reassembles
+them into a volume, and writes it out as `.nii.gz`. Someone who wants a
+segmentation gets a segmentation, in the format the rest of their tooling already
+speaks.
+
+## What I would change
+
+**The saved mask loses its spatial reference.** It is written with an identity
+affine rather than the source scan's, which throws away voxel spacing and
+orientation. Opened alongside the original in any medical viewer, the mask would
+not sit in the right place in world coordinates. Carrying the input's affine
+through is a one-line fix and the first thing I would correct.
+
+**Model selection watches the wrong number.** The best epoch is chosen by
+validation cross-entropy, while Dice is the metric that actually describes
+segmentation quality — and it is already being computed. On a task where the
+foreground is a small fraction of each slice, those two do not necessarily agree.
+
+**Slices are treated as independent.** The atrium is continuous through the stack,
+so a 2D model throws away the strongest prior available: that a slice should look
+much like the one before it. A 3D or 2.5D model would use it, at the cost of more
+parameters against the same twenty volumes.
