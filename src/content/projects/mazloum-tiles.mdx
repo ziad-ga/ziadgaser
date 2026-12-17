@@ -1,0 +1,114 @@
+---
+order: 1
+title: Mazloum Tiles
+retroTitle: MAZLOUM TILES
+retroSlug: STAGE_01_MAZLOUM
+icon: storefront
+status: Production
+tone: primary
+retroTone: primary
+problem: >-
+  An online store for a retailer whose real inventory lives somewhere else.
+  Products, prices, stock and orders all belong to an internal system that was
+  never built to face the public, so the shop has to stay fast and correct
+  while depending on something it does not control.
+architecture: >-
+  A Next.js storefront and an Express API over MySQL, which holds a local mirror
+  of the catalogue. A nightly job rebuilds the mirror from the upstream system;
+  browsing reads only the mirror, and checkout goes back upstream for a live
+  quote. Runs on AWS, with the infrastructure described in Terraform.
+stack:
+  - TypeScript
+  - Next.js
+  - Express
+  - MySQL
+  - AWS
+cover: ../../assets/projects/mazloum/mazloum.webp
+gallery:
+  - src: ../../assets/projects/mazloum/mazloum.webp
+    alt: Mazloum Tiles home page
+  - src: ../../assets/projects/mazloum/mazloum2.webp
+    alt: Mazloum Tiles home page, curated bathroom section
+  - src: ../../assets/projects/mazloum/mazloum3.webp
+    alt: Mazloum Tiles product listing with filters
+  - src: ../../assets/projects/mazloum/mazloum4.webp
+    alt: Mazloum Tiles product page
+  - src: ../../assets/projects/mazloum/mazloum5.webp
+    alt: Mazloum Tiles collection page, listing the parts sold separately
+  - src: ../../assets/projects/mazloum/mazloum6.webp
+    alt: Mazloum Tiles product listing in Arabic, laid out right to left
+link:
+  href: https://mazloum.com.eg
+  label:
+    professional: Visit Mazloum Tiles
+    retro: OPEN_CHANNEL
+---
+
+The online store of Mazloum Tiles, an Egyptian retailer of tiles, sanitary ware
+and home finishing that has been trading since 1987. More than sixteen thousand
+products, in Arabic and English, with card payment and cash on delivery. Live in
+production.
+
+I did not start this one. The codebase dates from 2021 and several developers had
+been through it before me; most of the code is still theirs. I have been the only
+developer committing to it since the spring of 2026, and in that time I built its
+production infrastructure, took it live on its current domain, and have run it
+since. About 13,000 lines of what is there now are mine.
+
+## A mirror that knows when it is incomplete
+
+Every night a job reads the whole catalogue from the upstream system and updates
+the local copy. The dangerous part is deletion: a product missing from the feed
+has either been discontinued or was on a page that failed to load, and from the
+outside those look identical.
+
+So each run now writes a manifest of what it expected, what it received and what
+it lost. Inserts and updates always apply. **Deletions run only when the manifest
+says the run was complete**, and a missing manifest counts as incomplete. A page
+that keeps failing is fetched again one row at a time, so a single slow product
+no longer takes its neighbours down with it.
+
+The same job has to know when to give up. It carries a circuit breaker, a request
+budget and a timeout that really cancels the work in flight, because the worst
+thing to do to a system that is struggling is keep asking it questions. A
+database lock makes sure only one server runs it, however many are up.
+
+## Payments, when neither side can be taken at its word
+
+Card payments go through PayMob, and the result then has to reach the upstream
+order system. A timeout there does not mean the write failed. It means nobody
+knows.
+
+The rule I settled on is that the payment provider decides whether a customer has
+paid. That is recorded locally first, in a conditional update that a cancellation
+cannot also win, and upstream is synchronised afterwards: read its status, write
+only if it is unpaid, then read it back instead of trusting the response.
+Whatever does not settle is retried on a schedule, and anything still unresolved
+raises an alarm for a person to look at.
+
+## Doing less work per page
+
+The home page used to make around thirty product queries per visit, most of them
+for tabs nobody had opened. It now makes three. Listings are cached in process
+for fifteen minutes, with identical requests waiting on one computation rather
+than each starting their own, and per-customer details such as the wishlist
+applied after the cache so they never end up inside it.
+
+Images had a similar problem. The front end guessed at file names until one
+loaded, and every wrong guess was a failed request. The nightly job now records exactly which images exist, and the browser asks only for
+those, resized to the space they will fill.
+
+## Collections
+
+Some products are not products: a washbasin with its pedestal is sold as a set,
+but each part has its own price and its own stock. A collection page lists the
+parts and adds them to the cart individually or all at once. The set itself can
+never be put in a cart, and a collection cannot contain another one.
+
+## Running it
+
+The infrastructure is all Terraform, and all mine: networking, load balancing,
+auto-scaling, a managed database, deployments, and the monitoring and alarms
+around them. Being the person those alarms go to has shaped most of what is
+described above. Nearly every rule on this page exists because I had to find out
+why it was needed.
