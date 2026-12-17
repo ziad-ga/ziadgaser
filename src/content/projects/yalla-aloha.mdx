@@ -44,7 +44,7 @@ link:
 ---
 
 A web-based travel platform — a customer app, an admin app for operators, and the
-API behind both. Not in production yet.
+API behind both. Live in production.
 
 I am not the primary author here; a colleague leads it and wrote most of it. My
 contribution is roughly 18,000 lines still in the codebase across the three
@@ -93,7 +93,7 @@ the React apps, so server-side rendering is a Fastify server the team owns rathe
 than a framework's opinion. Auth0 for identity, i18next for Arabic and English
 across both apps, Prisma over PostgreSQL.
 
-Testing is more serious than a pre-launch product usually manages: Vitest and
+Testing is more serious than a product this young usually manages: Vitest and
 Testing Library for units, Playwright for end-to-end, Mock Service Worker so
 front-end tests run against the API contract rather than a live server, and
 **axe-core wired into Playwright** so accessibility violations fail the suite
